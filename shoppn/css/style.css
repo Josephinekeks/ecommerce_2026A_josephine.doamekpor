@@ -382,3 +382,17 @@ tfoot td {
     align-items: center;
     margin-top: 15px;
 }
+
+/* The Pay button is a <button>, so it needs these to match the link buttons. */
+button.button-link {
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.pay-actions {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    margin-top: 20px;
+}

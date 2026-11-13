@@ -2,3 +2,4 @@ db_cred.php
 images/products/
 error/error.log
 core/db_cred.live.php
+core/paystack_cred.php

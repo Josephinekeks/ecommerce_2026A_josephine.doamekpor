@@ -37,5 +37,13 @@ class CartController {
 public function updateQty($product_id, $new_qty, $ip) {
     return $this->cartClass->updateQty($product_id, $new_qty, $ip);
 }
+
+public function processPayment($customer_id, $ip, $reference, $amount) {
+    return $this->cartClass->processPayment($customer_id, $ip, $reference, $amount);
+}
+
+public function getOrderById($order_id) {
+    return $this->cartClass->getOrderById($order_id);
+}
 }
 ?>

@@ -98,6 +98,97 @@ public function updateQty($product_id, $new_qty, $ip) {
     return $success;
 }
 
+// Records a paid order. Everything runs in ONE database transaction:
+// either every step is saved, or none of them are.
+// Returns the new order_id, or false if anything went wrong.
+public function processPayment($customer_id, $ip, $reference, $amount) {
+
+    // begin_transaction() starts the all-or-nothing block.
+    $this->conn->begin_transaction();
+
+    try {
+        // Refuse to make an order from an empty cart.
+        $stmt = $this->conn->prepare("SELECT p_id FROM cart WHERE ip_add = ?");
+        $stmt->bind_param("s", $ip);
+        $stmt->execute();
+        $hasItems = $stmt->get_result()->num_rows > 0;
+        $stmt->close();
+
+        if (!$hasItems) {
+            $this->conn->rollback();
+            return false;
+        }
+
+        // Step 1: invoice number
+        $invoice = mt_rand(100000, 999999);
+        $date = date('Y-m-d'); // order_date is a DATE column
+
+        // Step 2: the order row.
+        $stmt = $this->conn->prepare(
+            "INSERT INTO orders (customer_id, invoice_no, order_date, order_status)
+             VALUES (?, ?, ?, 'paid')"
+        );
+        $stmt->bind_param("iis", $customer_id, $invoice, $date);
+        $stmt->execute();
+        $orderId = $this->conn->insert_id; 
+        $stmt->close();
+
+        // Step 3: copy this visitor's cart rows into orderdetails in one statement.
+        $stmt = $this->conn->prepare(
+            "INSERT INTO orderdetails (order_id, product_id, qty)
+             SELECT ?, p_id, qty FROM cart WHERE ip_add = ?"
+        );
+        $stmt->bind_param("is", $orderId, $ip);
+        $stmt->execute();
+        $stmt->close();
+
+        // Extra: record the payment. The UNIQUE payment_ref column makes MySQL
+        // throw an error if this reference was already used.
+        $stmt = $this->conn->prepare(
+            "INSERT INTO payment (amt, customer_id, order_id, currency, payment_date, payment_ref)
+             VALUES (?, ?, ?, 'GHS', ?, ?)"
+        );
+        $stmt->bind_param("diiss", $amount, $customer_id, $orderId, $date, $reference);
+        $stmt->execute();
+        $stmt->close();
+
+        // Step 4: empty the cart.
+        $stmt = $this->conn->prepare("DELETE FROM cart WHERE ip_add = ?");
+        $stmt->bind_param("s", $ip);
+        $stmt->execute();
+        $stmt->close();
+
+        // Step 5: everything worked, so save it all for real.
+        $this->conn->commit();
+        return $orderId;
+
+    } catch (Throwable $e) {
+        // PHP 8.1+ throws exceptions on MySQL errors, so we land here.
+        // rollback() undoes every step above.
+        $this->conn->rollback();
+        error_log($e->getMessage());
+        return false;
+    }
+}
+
+// One order with its items and product names, joined into one result.
+// Returns an array of rows (empty if the order doesn't exist).
+public function getOrderById($order_id) {
+    $stmt = $this->conn->prepare(
+        "SELECT o.order_id, o.customer_id, o.invoice_no, o.order_date, o.order_status,
+                od.qty, p.product_title, p.product_price
+           FROM orders o
+           JOIN orderdetails od ON od.order_id = o.order_id
+           JOIN products p ON p.product_id = od.product_id
+          WHERE o.order_id = ?"
+    );
+    $stmt->bind_param("i", $order_id);
+    $stmt->execute();
+    $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    $stmt->close();
+    return $rows;
+}
+
 
 }
 ?>
