@@ -69,7 +69,7 @@ $statusLabel = match ((string) $order['status']) {          // customer-friendly
       </div>
     <?php elseif (!empty($canReturn)): ?>
       <div class="summary-card section-gap">
-        <h2 class="small-title">Request a return or exchange (within 48 hours of dispatch)</h2>
+                <h2 class="small-title">Request a return or exchange (within 48 hours of <?= $order['fulfilment_method'] === 'pickup' ? 'collection' : 'dispatch' ?>)</h2>
         <form class="form" method="post" action="<?= e(url('order/' . $order['public_ref'] . '/return')) ?>">
           <?= Csrf::field() ?>
           <?php if (!empty($token)): ?><input type="hidden" name="token" value="<?= e($token) ?>"><?php endif; ?>
@@ -87,8 +87,8 @@ $statusLabel = match ((string) $order['status']) {          // customer-friendly
           <button class="btn btn-primary" type="submit">Submit request</button>
         </form>
       </div>
-    <?php elseif (in_array($order['status'], ['dispatched', 'delivered'], true)): ?>
-      <p class="note section-gap">The 48-hour online return/exchange window after dispatch has closed. If you still need help, message us on WhatsApp.</p>
+        <?php elseif (Order::returnWindowStart($order) !== null): ?><!-- the window started and has now closed -->
+      <p class="note section-gap">The 48-hour online return/exchange window after <?= $order['fulfilment_method'] === 'pickup' ? 'collection' : 'dispatch' ?> has closed. If you still need help, message us on WhatsApp.</p>
     <?php endif; ?>
 
     <p class="bag-summary-actions">
