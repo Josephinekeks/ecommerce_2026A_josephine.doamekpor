@@ -300,8 +300,13 @@ final class CheckoutController
         }
 
         $back = 'order/' . $order['public_ref'] . ($token !== '' ? '?token=' . rawurlencode($token) : '');
+                // One request per order. If one exists, I say so clearly instead of the general "not eligible" message.
+        if (Order::latestReturnRequest((int) $order['id']) !== null) {
+            flash('You have already sent a request for this order. Its status is shown below.', 'info');
+            redirect($back);
+        }
         if (!Order::canRequestReturn($order)) {
-            flash('This order is not eligible for a new return or exchange request (must be within 48 hours of dispatch).', 'error');
+            flash('This order is not eligible for a new return or exchange request (the 48-hour window has closed or not started yet)).', 'error');
             redirect($back);
         }
 

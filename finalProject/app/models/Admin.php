@@ -410,6 +410,18 @@ final class AdminOrders
                 $pdo->rollBack();
                 return null;
             }
+
+            
+            // Only these moves are allowed: a new request is approved or rejected, and an approved one is completed.
+            
+            $allowed = [
+                'requested' => ['approved', 'rejected'],
+                'approved' => ['completed'],
+            ];
+            if (!in_array($decision, $allowed[$req['status']] ?? [], true)) {
+                $pdo->rollBack();
+                return null;
+            }
             Database::run(
                 'UPDATE return_requests SET status = :status, decided_by = :aid, decided_at = NOW() WHERE id = :id',
                 ['status' => $decision, 'aid' => $ownerId, 'id' => $requestId]

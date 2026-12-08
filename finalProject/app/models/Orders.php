@@ -434,14 +434,27 @@ final class Order
         );
     }
 
-    /** Eligible when dispatched/delivered, within 48 hours of dispatched_at, and no request already exists. */
+       /**
+     * When the 48-hour return window starts, or null if it has not started yet.
+     * Courier orders: when the order was dispatched. Pickup orders: when the customer collected it
+     * (the owner clicks "Mark collected", which sets delivered_at).
+     */
+    public static function returnWindowStart(array $order): ?int
+    {
+        if ($order['fulfilment_method'] === 'pickup') {
+            $start = $order['status'] === 'delivered' ? ($order['delivered_at'] ?? null) : null;
+        } else {
+            $start = in_array($order['status'], ['dispatched', 'delivered'], true) ? ($order['dispatched_at'] ?? null) : null;
+        }
+        $time = $start ? strtotime((string) $start) : false;
+        return $time === false ? null : $time;
+    }
+
+    /** Eligible inside the 48-hour window, and only when no request exists yet. */
     public static function canRequestReturn(array $order): bool
     {
-        if (!in_array($order['status'], ['dispatched', 'delivered'], true) || empty($order['dispatched_at'])) {
-            return false;
-        }
-        $dispatchedTs = strtotime((string) $order['dispatched_at']);
-        if ($dispatchedTs === false || (time() - $dispatchedTs) > 48 * 3600) {
+        $start = self::returnWindowStart($order);
+        if ($start === null || (time() - $start) > 48 * 3600) {
             return false;
         }
         return self::latestReturnRequest((int) $order['id']) === null;
