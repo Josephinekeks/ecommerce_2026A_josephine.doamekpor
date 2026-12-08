@@ -56,26 +56,29 @@
           </div>
         <?php endif; ?>
 
+        <?php $isPickup = $order['fulfilment_method'] === 'pickup'; ?>
         <?php if (in_array($order['status'], ['paid', 'processing'], true)): ?>
           <div class="summary-card section-gap">
-            <h2 class="small-title">Mark dispatched &amp; email customer</h2>
+            <h2 class="small-title"><?= $isPickup ? 'Mark ready for pickup &amp; email customer' : 'Mark dispatched &amp; email customer' ?></h2>
             <form class="form" method="post" action="<?= e(url('admin/orders/' . (int) $order['id'] . '/status')) ?>">
               <?= Csrf::field() ?>
               <input type="hidden" name="to_status" value="dispatched">
-              <?php form_field(['label' => 'Courier name', 'name' => 'courier_name', 'required' => $order['fulfilment_method'] === 'delivery', 'hint' => $order['fulfilment_method'] === 'delivery' ? 'Required for delivery orders.' : 'Optional for pickup orders.']); ?>
-              <?php form_field(['label' => 'Tracking reference (optional)', 'name' => 'courier_tracking_ref']); ?>
-              <button class="btn btn-primary" type="submit">Mark dispatched &amp; send email</button>
+              <?php if (!$isPickup): ?>
+                <?php form_field(['label' => 'Courier name', 'name' => 'courier_name', 'required' => true, 'maxlength' => 80, 'hint' => 'Required for delivery orders.']); ?>
+                <?php form_field(['label' => 'Tracking reference (optional)', 'name' => 'courier_tracking_ref', 'maxlength' => 80]); ?>
+              <?php endif; ?>
+              <button class="btn btn-primary" type="submit"><?= $isPickup ? 'Mark ready &amp; send email' : 'Mark dispatched &amp; send email' ?></button>
             </form>
           </div>
         <?php endif; ?>
 
         <?php if ($order['status'] === 'dispatched'): ?>
           <div class="summary-card">
-            <h2 class="small-title">Confirm delivery</h2>
+            <h2 class="small-title"><?= $isPickup ? 'Confirm collection' : 'Confirm delivery' ?></h2>
             <form method="post" action="<?= e(url('admin/orders/' . (int) $order['id'] . '/status')) ?>">
               <?= Csrf::field() ?>
               <input type="hidden" name="to_status" value="delivered">
-              <button class="btn btn-primary" type="submit">Mark delivered &amp; send email</button>
+              <button class="btn btn-primary" type="submit"><?= $isPickup ? 'Mark collected &amp; send email' : 'Mark delivered &amp; send email' ?></button>
             </form>
           </div>
         <?php endif; ?>

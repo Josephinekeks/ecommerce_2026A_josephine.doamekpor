@@ -201,6 +201,8 @@ $flash = pull_flash();                                         // a one-time mes
   </footer>
 
   <!-- Floating WhatsApp button, always reachable -->
+  <?php if (!str_starts_with(current_path(), '/admin')): ?><!-- customers only; on admin pages it would cover the order tables -->
   <a class="wa-float" href="<?= e(whatsapp_link('Hello Pamfet Glow, I have a question.')) ?>" rel="noopener">Chat on WhatsApp</a>
+  <?php endif; ?>
 </body>
 </html>

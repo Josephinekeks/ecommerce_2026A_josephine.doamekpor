@@ -1,6 +1,12 @@
 <?php
 /* Order confirmation and tracking page. Data from CheckoutController::order(): $order, $items, $history, $trackingUrl. */
-$statusLabel = ucwords(str_replace('_', ' ', (string) $order['status']));
+$statusLabel = match ((string) $order['status']) {          // customer-friendly wording; pickup orders have no courier
+    'pending_payment' => 'Waiting for payment',
+    'dispatched' => $order['fulfilment_method'] === 'pickup' ? 'Ready for pickup' : 'On its way',
+    'delivered' => $order['fulfilment_method'] === 'pickup' ? 'Collected' : 'Delivered',
+    'cancelled' => 'Cancelled',
+    default => ucwords(str_replace('_', ' ', (string) $order['status'])),
+};
 ?>
 <section class="section">
   <div class="container narrow">
@@ -9,8 +15,8 @@ $statusLabel = ucwords(str_replace('_', ' ', (string) $order['status']));
 
     <?php if ($trackingUrl): ?>
       <p class="alert alert-info" role="status">
-        Save this private link to check your order status anytime:<br>
-        <a href="<?= e($trackingUrl) ?>"><?= e($trackingUrl) ?></a>
+        We have emailed you a private link to this page, so you can check your order status anytime. Please do not share it<br>
+        
       </p>
     <?php endif; ?>
 

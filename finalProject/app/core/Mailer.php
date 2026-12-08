@@ -69,17 +69,30 @@ final class Mailer
             'owner_new_order' => ['New paid order ' . $d['order']['public_ref'] . ' (' . money($d['order']['total_charged']) . ')',
                 self::ownerNewOrderBody($d['order'], $d['items'])],
 
-            'order_dispatched' => ['Your Pamfet Glow order is on its way',
-                self::heading('Your order is on its way')
-                . self::para('Hi ' . e($d['order']['customer_name']) . ', order <strong>' . e($d['order']['public_ref']) . '</strong> is out for delivery'
-                    . (!empty($d['courierName']) ? ' with ' . e($d['courierName']) : '') . '.')
-                . (!empty($d['trackingRef']) ? self::para('Courier tracking reference: <strong>' . e($d['trackingRef']) . '</strong>') : '')
-                . self::para('Please keep your phone on. Pay the courier\'s fee directly to the courier when your order arrives.')
-                . self::para('If something is wrong with your order, you can ask for a return or exchange within 48 hours of today.')],
+            'owner_refund_needed' => ['Refund needed: order ' . $d['order']['public_ref'] . ' was paid but an item sold out',
+                self::heading('Refund needed for ' . e($d['order']['public_ref']))
+                . self::para(e($d['order']['customer_name']) . ' paid ' . e(money($d['order']['total_charged']))
+                    . ', but an item sold out before the payment finished, so the order was cancelled and no stock was taken.')
+                . self::para('<strong>Phone:</strong> ' . e($d['order']['phone']) . '<br><strong>Email:</strong> ' . e($d['order']['email']))
+                . self::para('Please refund the full amount from your Paystack dashboard (Transactions, then Refund), then contact the customer.')],
 
-            'order_delivered' => ['Your Pamfet Glow order ' . $d['order']['public_ref'] . ' has been delivered',
-                self::heading('Order delivered')
-                . self::para('Hi ' . e($d['order']['customer_name']) . ', your order <strong>' . e($d['order']['public_ref']) . '</strong> has been marked as delivered.')
+            'order_dispatched' => ($d['order']['fulfilment_method'] ?? '') === 'pickup'
+                ? ['Your Pamfet Glow order is ready for pickup',             // pickup orders: no courier, no courier fee
+                    self::heading('Your order is ready for pickup')
+                    . self::para('Hi ' . e($d['order']['customer_name']) . ', order <strong>' . e($d['order']['public_ref']) . '</strong> is packed and ready to collect in ' . e(business_location()) . '.')
+                    . self::para('Message us on WhatsApp to arrange a time, and bring your order reference with you.')
+                    . self::para('If something is wrong with your order, you can ask for a return or exchange within 48 hours of today.')]
+                : ['Your Pamfet Glow order is on its way',
+                    self::heading('Your order is on its way')
+                    . self::para('Hi ' . e($d['order']['customer_name']) . ', order <strong>' . e($d['order']['public_ref']) . '</strong> is out for delivery'
+                        . (!empty($d['courierName']) ? ' with ' . e($d['courierName']) : '') . '.')
+                    . (!empty($d['trackingRef']) ? self::para('Courier tracking reference: <strong>' . e($d['trackingRef']) . '</strong>') : '')
+                    . self::para('Please keep your phone on. Pay the courier\'s fee directly to the courier when your order arrives.')
+                    . self::para('If something is wrong with your order, you can ask for a return or exchange within 48 hours of today.')],
+
+            'order_delivered' => ['Your Pamfet Glow order ' . $d['order']['public_ref'] . ' has been ' . (($d['order']['fulfilment_method'] ?? '') === 'pickup' ? 'collected' : 'delivered'),
+                self::heading(($d['order']['fulfilment_method'] ?? '') === 'pickup' ? 'Order collected' : 'Order delivered')
+                . self::para('Hi ' . e($d['order']['customer_name']) . ', your order <strong>' . e($d['order']['public_ref']) . '</strong> has been marked as ' . (($d['order']['fulfilment_method'] ?? '') === 'pickup' ? 'collected' : 'delivered') . '.')
                 . self::para('Thank you for shopping with Pamfet Glow Skincare! If you need anything, message us on WhatsApp.')],
 
             'return_requested' => ['We received your ' . $d['type'] . ' request for ' . $d['order']['public_ref'],

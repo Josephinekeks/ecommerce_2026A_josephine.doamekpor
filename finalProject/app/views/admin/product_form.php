@@ -132,7 +132,7 @@ $action = $product ? url('admin/products/' . (int) $product['id']) : url('admin/
                 </div>
                 <?php form_field(['label' => 'Quantity received', 'name' => 'qty_received', 'required' => true]); ?>
                 <?php form_field(['label' => 'Batch code (optional)', 'name' => 'batch_code']); ?>
-                <?php form_field(['label' => 'Expiry date (private, optional)', 'name' => 'expiry_date', 'type' => 'date']); ?>
+                <?php form_field(['label' => 'Expiry date (private, optional)', 'name' => 'expiry_date', 'type' => 'date', 'min' => date('Y-m-d', strtotime('+1 day'))]); ?>
                 <button class="btn btn-primary" type="submit">Record stock batch</button>
               </form>
 
