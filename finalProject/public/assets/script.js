@@ -1,6 +1,6 @@
 /* script.js: the small amount of JavaScript the site needs. No libraries.
    1. header menu and dropdown   2. scroll-reveal animation   3. share button on product pages
-   4. checkout delivery fields   5. bag quantity check   6. password rules check
+   4. checkout delivery fields   5. bag quantity check   6. password rules check   7. trim spaces in every form
    The server checks everything again; these checks only give a faster, clearer message. */
 (function () {
   'use strict';                                              // strict mode makes JavaScript report mistakes instead of ignoring them
@@ -174,7 +174,26 @@
     });
   }
 
-  function init() { initHeader(); initReveal(); initShare(); initCheckout(); initQuantities(); initPasswords(); }
+  /* ---------- 7. Every form: remove spaces at the start and end before sending ----------
+     A field that only had spaces becomes empty, so "required" catches it here, with the same rule as the server. */
+  function initTrim() {
+    [].forEach.call(document.querySelectorAll('form'), function (form) {
+      if (form.classList.contains('qty-form')) { return; }       // quantity forms have their own check (section 5)
+      form.addEventListener('submit', function (event) {
+        var fields = form.querySelectorAll('input[type="text"], input[type="email"], input[type="tel"], input[type="search"], input:not([type]), textarea');
+        [].forEach.call(fields, function (field) {
+          var trimmed = field.value.replace(/\s+/g, ' ').trim(); // repeated spaces become one, as Validator::cleanText() does
+          if (trimmed !== field.value) { field.value = trimmed; }
+        });
+        if (!form.noValidate && !form.checkValidity()) {
+          event.preventDefault();                                  // stop, and show which field is now empty
+          form.reportValidity();
+        }
+      });
+    });
+  }
+
+  function init() { initHeader(); initReveal(); initShare(); initCheckout(); initQuantities(); initPasswords(); initTrim(); }
   if (document.readyState === 'loading') {                         // run once the page is ready
     document.addEventListener('DOMContentLoaded', init);
   } else {

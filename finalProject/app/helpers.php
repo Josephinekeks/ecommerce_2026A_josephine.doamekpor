@@ -352,7 +352,7 @@ function icon(string $name, int $size = 22): string
 
 /**
  * I print one labelled form field with its error message, so every form looks and behaves the same.
- * Keys: label, name (required); type, value, error, autocomplete, hint, required, maxlength, minlength, password_rules (optional).
+ * Keys: label, name (required); type, value, error, autocomplete, hint, required, maxlength, minlength, min, password_rules (optional).
  */
 function form_field(array $field): void
 {
@@ -364,6 +364,7 @@ function form_field(array $field): void
         . ' value="' . e($field['value'] ?? '') . '" autocomplete="' . e($field['autocomplete'] ?? 'off') . '"'
         . (isset($field['maxlength']) ? ' maxlength="' . (int) $field['maxlength'] . '"' : '')
         . (isset($field['minlength']) ? ' minlength="' . (int) $field['minlength'] . '"' : '')
+        . (isset($field['min']) ? ' min="' . e((string) $field['min']) . '"' : '')                   // for date fields: the earliest allowed date
         . (!empty($field['password_rules']) ? ' data-password-rules' : '')                 // script.js checks the same rules as the server
         . (!empty($field['required']) ? ' required' : '')                                  // browser stops empty required fields
         . ($error ? ' aria-invalid="true" aria-describedby="e-' . e($name) . '"' : '') . '>'; // screen readers hear the error

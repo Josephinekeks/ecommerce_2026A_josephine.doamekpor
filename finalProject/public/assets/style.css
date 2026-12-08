@@ -211,6 +211,8 @@ a.utility-item:hover { color: var(--white); text-decoration: underline; text-und
 .table { width: 100%; border-collapse: collapse; }
 .table th, .table td { padding: .6rem .75rem; text-align: left; border-bottom: 1px solid var(--line); }
 .table th { font-size: .875rem; color: var(--muted); font-weight: 600; }
+.table td:first-child a { white-space: nowrap; }                     /* order references such as PG-NPVU4U2 stay on one line */
+code { overflow-wrap: anywhere; }                                   /* long payment references wrap instead of widening the page */
 
 /* ---------- 11. Footer and floating chat button ---------- */
 .site-footer { --night: #1B1324; --rose: #F4B6CB; background: var(--night); color: #D9CFE3; padding-block: 3rem 5.5rem; margin-top: 2rem; } /* extra bottom space so the chat button never covers the text */
@@ -254,7 +256,7 @@ a.utility-item:hover { color: var(--white); text-decoration: underline; text-und
 .bag-option { margin: 0; color: var(--muted); }
 .bag-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .25rem; }
 .bag-line-total { margin: .25rem 0 0; font-weight: 600; }
-.bag-total { display: flex; align-items: baseline; justify-content: space-between; max-width: 28rem; padding: .9rem 0; border-top: 2px solid var(--line); border-bottom: 1px solid var(--line); font-size: 1.15rem; }
+.bag-total { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: baseline; justify-content: space-between; max-width: 28rem; padding: .9rem 0; border-top: 2px solid var(--line); border-bottom: 1px solid var(--line); font-size: 1.15rem; }
 .bag-summary-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
 .qty-error { flex-basis: 100%; }                                      /* the quantity message sits on its own line under the box */
 
@@ -265,6 +267,7 @@ a.utility-item:hover { color: var(--white); text-decoration: underline; text-und
 .summary-list { margin: 0 0 1rem; border-top: 1px solid var(--line); }
 .summary-list li { display: flex; justify-content: space-between; gap: 1rem; padding: .65rem 0; border-bottom: 1px solid var(--line); }
 .summary-list li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.summary-list li > span:last-child, .bag-total strong { white-space: nowrap; }        /* a price never breaks between GH₵ and the number */
 .radio-group { display: grid; gap: .6rem; }
 .radio-card { display: flex; align-items: flex-start; gap: .7rem; padding: .85rem 1rem; border: 1px solid #9C8CAE; border-radius: 10px; background: var(--white); cursor: pointer; }
 .radio-card input { width: 1.15rem; height: 1.15rem; margin-top: .25rem; accent-color: var(--burgundy); flex: none; }

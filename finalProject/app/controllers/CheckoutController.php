@@ -90,6 +90,12 @@ final class CheckoutController
             return;
         }
 
+        if (Order::appKey() === null) {                      // env check: tracking links cannot be made safely without APP_KEY
+            error_log('Checkout blocked: APP_KEY is missing or shorter than 32 characters in .env');
+            $this->renderCheckout($lines, $values, [], 'Checkout is not available right now. Please message us on WhatsApp to order.');
+            return;
+        }
+
         if (!Paystack::isConfigured()) {
             $this->renderCheckout(
                 $lines,
@@ -153,6 +159,13 @@ final class CheckoutController
         }
 
         $result = Order::markPaidFromPaystack($reference, $verified['data']);
+        if (!empty($result['paid_but_short'])) {
+            $this->sendRefundNeededOnce($result['order'], $result['items'] ?? []);
+            unset($_SESSION['_pending_orders'][$reference]);
+            $_SESSION['cart'] = [];                          // the bag is cleared; the stock check would remove the sold-out item anyway
+            flash($result['error'], 'error');
+            redirect('cart');
+        }
         if (!$result['ok']) {
             flash($result['error'] ?? 'Your payment could not be confirmed.', 'error');
             redirect('cart');
@@ -161,18 +174,14 @@ final class CheckoutController
         $order = $result['order'];
         $items = $result['items'] ?? Order::items((int) $order['id']);
         $pending = $_SESSION['_pending_orders'][$reference] ?? null;
-        $rawToken = is_array($pending) ? (string) ($pending['access_token'] ?? '') : '';
-        unset($_SESSION['_pending_orders'][$reference]);
+        $rawToken = is_array($pending) ? (string) ($pending['access_token'] ?? '') : ''; // kept, so a refresh of this page still finds the order
 
         if (empty($result['already_processed'])) {
             $_SESSION['cart'] = [];
             unset($_SESSION['_bag_notices']);
         }
 
-        $trackingUrl = $rawToken !== ''
-            ? safely(static fn () => trusted_url('order/' . $order['public_ref'] . '?token=' . $rawToken), url('order/' . $order['public_ref'] . '?token=' . $rawToken))
-            : null;
-        $this->sendOrderEmailsOnce($order, $items, $trackingUrl);
+        $this->sendOrderEmailsOnce($order, $items);
 
         flash('Payment confirmed! Thank you for your order.');
         $target = 'order/' . $order['public_ref'] . ($rawToken !== '' ? '?token=' . rawurlencode($rawToken) : '');
@@ -227,10 +236,12 @@ final class CheckoutController
 
         $eventKey = 'paystack:' . $event . ':' . $reference;
         $result = Order::markPaidFromPaystack($reference, $verify['data'], $eventKey);
-        if ($result['ok'] && empty($result['already_processed']) && !empty($result['order'])) {
+        if (!empty($result['paid_but_short'])) {
+            $this->sendRefundNeededOnce($result['order'], $result['items'] ?? []);
+        } elseif ($result['ok'] && !empty($result['order'])) {
             $order = $result['order'];
             $items = $result['items'] ?? Order::items((int) $order['id']);
-            $this->sendOrderEmailsOnce($order, $items, null);
+            $this->sendOrderEmailsOnce($order, $items); // safe to call again: it checks email_log first
         }
 
         http_response_code(200);
@@ -340,8 +351,16 @@ final class CheckoutController
         ], 'Checkout');
     }
 
-    private function sendOrderEmailsOnce(array $order, array $items, ?string $trackingUrl): void
+    /**
+     * The confirmation goes out once, whichever arrives first: the customer's return from Paystack or the webhook.
+     * The tracking link is rebuilt from APP_KEY, so it is always included, even when the webhook sends the email.
+     */
+    private function sendOrderEmailsOnce(array $order, array $items): void
     {
+        if (($order['status'] ?? '') === 'pending_payment' || ($order['status'] ?? '') === 'cancelled') {
+            return;                                          // never confirm an order that is not paid
+        }
+        $trackingUrl = safely(static fn () => Order::trackingUrl($order), null);
         $alreadySent = safely(static fn () => Database::one(
             "SELECT id FROM email_log WHERE order_id = :oid AND template = 'order_confirmation' AND status IN ('sent', 'logged') LIMIT 1",
             ['oid' => (int) $order['id']]
@@ -362,6 +381,22 @@ final class CheckoutController
                 'order' => $order,
                 'items' => $items,
             ], (int) $order['id']);
+        }
+    }
+
+    /** Paid, but stock ran out: the owner must refund. Sent once per order. */
+    private function sendRefundNeededOnce(array $order, array $items): void
+    {
+        $alreadySent = safely(static fn () => Database::one(
+            "SELECT id FROM email_log WHERE order_id = :oid AND template = 'owner_refund_needed' AND status IN ('sent', 'logged') LIMIT 1",
+            ['oid' => (int) $order['id']]
+        ), null);
+        if ($alreadySent !== null) {
+            return;
+        }
+        $ownerEmail = trim((string) env('OWNER_EMAIL', ''));
+        if ($ownerEmail !== '' && filter_var($ownerEmail, FILTER_VALIDATE_EMAIL)) {
+            Mailer::send($ownerEmail, 'Pamfet Glow Owner', 'owner_refund_needed', ['order' => $order, 'items' => $items], (int) $order['id']);
         }
     }
 }

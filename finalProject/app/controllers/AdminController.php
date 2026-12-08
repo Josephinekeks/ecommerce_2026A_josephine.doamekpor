@@ -151,8 +151,9 @@ final class AdminController
         }
 
         $toStatus = post('to_status');
-        $courierName = Validator::cleanText(post('courier_name'), 80);
-        $trackingRef = Validator::cleanText(post('courier_tracking_ref'), 80);
+        $isPickup = $order['fulfilment_method'] === 'pickup';
+        $courierName = $isPickup ? '' : Validator::cleanText(post('courier_name'), 80);       // pickup orders have no courier
+        $trackingRef = $isPickup ? '' : Validator::cleanText(post('courier_tracking_ref'), 80);
 
         if ($toStatus === 'dispatched' && $order['fulfilment_method'] === 'delivery') {
             $err = Validator::requiredText($courierName, 'the courier name', 2, 80);
@@ -181,7 +182,12 @@ final class AdminController
             ], $orderId);
         }
 
-        flash('Order ' . $updated['public_ref'] . ' updated to ' . ucwords(str_replace('_', ' ', $toStatus)) . '.');
+        $label = match ($toStatus) {
+            'dispatched' => $isPickup ? 'ready for pickup' : 'dispatched',
+            'delivered' => $isPickup ? 'collected' : 'delivered',
+            default => str_replace('_', ' ', $toStatus),
+        };
+        flash('Order ' . $updated['public_ref'] . ' marked as ' . $label . '.' . (in_array($toStatus, ['dispatched', 'delivered'], true) ? ' The customer has been emailed.' : ''));
         redirect('admin/orders/' . $orderId);
     }
 
@@ -309,6 +315,10 @@ final class AdminController
             $dt = DateTimeImmutable::createFromFormat('Y-m-d', $expiry);
             if ($dt === false || $dt->format('Y-m-d') !== $expiry) {
                 flash('Enter a valid expiry date (YYYY-MM-DD), or leave it blank.', 'error');
+                redirect('admin/products/' . $productId);
+            }
+            if ($dt->format('Y-m-d') <= date('Y-m-d')) {     // stock that expires today or earlier can never be sold
+                flash('That expiry date has already passed. Expired stock cannot be added for sale.', 'error');
                 redirect('admin/products/' . $productId);
             }
         }

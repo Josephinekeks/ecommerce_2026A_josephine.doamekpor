@@ -22,7 +22,7 @@
     <ul>
       <li>You may request a return or exchange within <strong>48 hours of dispatch</strong> if an item arrived damaged, leaking, or incorrect.</li>
       <li>For hygiene and safety reasons, opened or used skincare, body-care, and supplement products cannot be returned unless faulty on arrival.</li>
-      <li>To request a return or exchange, contact us on <a href="<?= e(whatsapp_link('Hello Pamfet Glow, I need help with a return or exchange.')) ?>" rel="noopener">WhatsApp (<?= e(whatsapp_display()) ?>)</a> with your order reference.</li>
+      <li>To request a return or exchange, open your order page (from your account, or the tracking link in your confirmation email) and use the return form. You can also contact us on <a href="<?= e(whatsapp_link('Hello Pamfet Glow, I need help with a return or exchange.')) ?>" rel="noopener">WhatsApp (<?= e(whatsapp_display()) ?>)</a> with your order reference.</li>
     </ul>
   </div>
 </section>

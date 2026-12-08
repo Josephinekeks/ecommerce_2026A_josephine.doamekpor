@@ -63,7 +63,7 @@ final class Order
             }
 
             $publicRef = self::generatePublicRef();
-            $accessToken = bin2hex(random_bytes(32));
+            $accessToken = self::trackingToken($publicRef);  // can be worked out again later, so every email can carry the link
             $accessTokenHash = hash('sha256', $accessToken);
             $paymentRef = 'PGP_' . date('YmdHis') . '_' . bin2hex(random_bytes(6));
             $amountPesewas = (int) round($subtotal * 100);
@@ -200,6 +200,15 @@ final class Order
             // Idempotent / replay guard: an already-paid order never deducts stock or emails twice
             if ($payment['status'] === 'success' || $order['status'] !== 'pending_payment') {
                 $pdo->commit();
+                if ($order['status'] === 'cancelled' && $payment['status'] === 'success') { // paid, then cancelled for lack of stock
+                    return [
+                        'ok' => false,
+                        'paid_but_short' => true,
+                        'order' => $order,
+                        'items' => self::items((int) $order['id']),
+                        'error' => 'This order was cancelled because an item sold out, and your payment will be refunded in full. Reference: ' . $order['public_ref'] . '.',
+                    ];
+                }
                 return [
                     'ok' => true,
                     'already_processed' => true,
@@ -233,10 +242,13 @@ final class Order
                 return ['ok' => false, 'error' => 'Payment amount or currency did not match the order total.'];
             }
 
+            // 1) Lock every unexpired batch for every item and check that ALL of them are in stock,
+            //    before changing anything. Checking first means a shortage never leaves half the stock deducted.
             $items = self::items((int) $order['id']);
-            foreach ($items as $item) {
-                $remainingToTake = (int) $item['qty'];
-                $batches = Database::all(
+            $batchesByItem = [];
+            $short = false;
+            foreach ($items as $i => $item) {
+                $batchesByItem[$i] = Database::all(
                     'SELECT id, qty_remaining FROM stock_batches
                       WHERE variant_id = :vid AND qty_remaining > 0
                         AND (expiry_date IS NULL OR expiry_date >= CURRENT_DATE)
@@ -244,18 +256,44 @@ final class Order
                       FOR UPDATE',
                     ['vid' => (int) $item['variant_id']]
                 );
-
-                $totalAvailable = 0;
-                foreach ($batches as $b) {
-                    $totalAvailable += (int) $b['qty_remaining'];
+                $available = array_sum(array_map(static fn ($b) => (int) $b['qty_remaining'], $batchesByItem[$i]));
+                if ($available < (int) $item['qty']) {
+                    $short = true;
                 }
-                if ($totalAvailable < $remainingToTake) {
-                    $pdo->rollBack();
-                    error_log('Insufficient unexpired stock when verifying order ' . $order['public_ref'] . ' (variant ' . $item['variant_id'] . ')');
-                    return ['ok' => false, 'error' => 'One of your items just went out of stock before payment completed. Please contact us on WhatsApp with reference ' . $order['public_ref'] . '.'];
-                }
+            }
 
-                foreach ($batches as $batch) {
+            $channel = mb_substr((string) ($paystackData['channel'] ?? ''), 0, 30) ?: null;
+
+            // 2) The customer HAS paid, but something sold out in the meantime. I record the payment as real,
+            //    cancel the order so nothing is packed, and tell the caller so the owner is emailed to refund.
+            if ($short) {
+                Database::run(
+                    'UPDATE payments SET status = :status, channel = :channel, paid_at = NOW(), raw_response = :raw WHERE id = :id',
+                    ['status' => 'success', 'channel' => $channel, 'raw' => self::safeRawPayload($paystackData), 'id' => (int) $payment['id']]
+                );
+                Database::run("UPDATE orders SET status = 'cancelled' WHERE id = :id", ['id' => (int) $order['id']]);
+                Database::run(
+                    "INSERT INTO order_status_history (order_id, from_status, to_status, note)
+                     VALUES (:oid, 'pending_payment', 'cancelled', :note)",
+                    ['oid' => (int) $order['id'], 'note' => 'Paid, but an item sold out before payment finished. Refund needed.']
+                );
+                $freshOrder = Database::one('SELECT * FROM orders WHERE id = :id', ['id' => (int) $order['id']]);
+                $pdo->commit();
+                error_log('Paid order ' . $order['public_ref'] . ' cancelled: stock ran out before payment finished. Refund needed.');
+                return [
+                    'ok' => false,
+                    'paid_but_short' => true,
+                    'order' => $freshOrder ?? $order,
+                    'items' => $items,
+                    'error' => 'Your payment went through, but an item sold out just before it finished. We will refund you in full. '
+                        . 'Your reference is ' . $order['public_ref'] . '. Message us on WhatsApp if you have any questions.',
+                ];
+            }
+
+            // 3) Everything is in stock: take it from the batches that expire first (FEFO).
+            foreach ($items as $i => $item) {
+                $remainingToTake = (int) $item['qty'];
+                foreach ($batchesByItem[$i] as $batch) {
                     if ($remainingToTake <= 0) {
                         break;
                     }
@@ -278,8 +316,6 @@ final class Order
                     $remainingToTake -= $take;
                 }
             }
-
-            $channel = mb_substr((string) ($paystackData['channel'] ?? ''), 0, 30) ?: null;
             Database::run(
                 'UPDATE payments SET status = :status, channel = :channel, paid_at = NOW(), raw_response = :raw WHERE id = :id',
                 [
@@ -317,6 +353,34 @@ final class Order
         }
     }
 
+    /**
+     * The secret part of a guest's tracking link. It is an HMAC of the order reference with APP_KEY,
+     * so the server can rebuild it for any email (even from the webhook), but nobody without APP_KEY can guess it.
+     * Only its SHA-256 hash is stored in the orders table.
+     */
+    public static function trackingToken(string $publicRef): string
+    {
+        $key = self::appKey();
+        if ($key === null) {
+            throw new RuntimeException('Set APP_KEY in .env (64 random hex characters) before taking orders.');
+        }
+        return hash_hmac('sha256', 'order-tracking|' . $publicRef, $key);
+    }
+
+    /** APP_KEY from .env, or null when it is missing or too short to be safe. */
+    public static function appKey(): ?string
+    {
+        $key = trim((string) env('APP_KEY', ''));
+        return strlen($key) >= 32 ? $key : null;
+    }
+
+    /** The full tracking link for emails. It must use APP_URL on a live site (see trusted_url). */
+    public static function trackingUrl(array $order): string
+    {
+        $ref = (string) $order['public_ref'];
+        return trusted_url('order/' . $ref . '?token=' . self::trackingToken($ref));
+    }
+
     /** Guest tracking lookup: requires both the order reference and the unhashed secret tracking token. */
     public static function findByRefAndToken(string $publicRef, string $rawToken): ?array
     {
@@ -349,7 +413,7 @@ final class Order
     public static function items(int $orderId): array
     {
         return Database::all(
-            'SELECT product_name, variant_label, unit_price, qty, line_total FROM order_items WHERE order_id = :oid ORDER BY id',
+            'SELECT variant_id, product_name, variant_label, unit_price, qty, line_total FROM order_items WHERE order_id = :oid ORDER BY id',
             ['oid' => $orderId]
         );
     }

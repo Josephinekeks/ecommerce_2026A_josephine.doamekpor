@@ -353,8 +353,8 @@ final class AdminOrders
 
             $note = match ($toStatus) {
                 'processing' => 'Order is being packed',
-                'dispatched' => 'Dispatched' . ($courierName ? ' via ' . $courierName : '') . ($trackingRef ? ' (Ref: ' . $trackingRef . ')' : ''),
-                'delivered' => 'Marked as delivered',
+                'dispatched' => $order['fulfilment_method'] === 'pickup' ? 'Ready for pickup' : 'Dispatched' . ($courierName ? ' via ' . $courierName : '') . ($trackingRef ? ' (Ref: ' . $trackingRef . ')' : ''),
+                'delivered' => $order['fulfilment_method'] === 'pickup' ? 'Collected by the customer' : 'Marked as delivered',
                 default => null,
             };
 
