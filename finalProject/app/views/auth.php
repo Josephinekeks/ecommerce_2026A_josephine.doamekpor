@@ -37,7 +37,7 @@ $nextQuery = $next !== '' ? '?next=' . rawurlencode('/' . $next) : ''; // keeps 
       <?php form_field(['label' => 'Full name', 'name' => 'name', 'value' => $values['name'], 'error' => $errors['name'] ?? null, 'autocomplete' => 'name', 'required' => true]); ?>
       <?php form_field(['label' => 'Email address', 'name' => 'email', 'type' => 'email', 'value' => $values['email'], 'error' => $errors['email'] ?? null, 'autocomplete' => 'email', 'required' => true]); ?>
       <?php form_field(['label' => 'Phone number (optional)', 'name' => 'phone', 'type' => 'tel', 'value' => $values['phone'], 'error' => $errors['phone'] ?? null, 'autocomplete' => 'tel']); ?>
-      <?php form_field(['label' => 'Password', 'name' => 'password', 'type' => 'password', 'error' => $errors['password'] ?? null, 'autocomplete' => 'new-password', 'hint' => Validator::PASSWORD_HINT, 'maxlength' => 72, 'required' => true]); ?>
+      <?php form_field(['label' => 'Password', 'name' => 'password', 'type' => 'password', 'error' => $errors['password'] ?? null, 'autocomplete' => 'new-password', 'hint' => Validator::PASSWORD_HINT, 'maxlength' => Validator::PASSWORD_MAX, 'minlength' => Validator::PASSWORD_MIN, 'required' => true, 'password_rules' => true]); ?>
       <?php form_field(['label' => 'Confirm password', 'name' => 'password_confirm', 'type' => 'password', 'autocomplete' => 'new-password', 'required' => true]); ?>
       <div class="field<?= !empty($errors['privacy']) ? ' has-error' : '' ?>">
         <label class="check">
@@ -75,7 +75,7 @@ $nextQuery = $next !== '' ? '?next=' . rawurlencode('/' . $next) : ''; // keeps 
       <form class="form" method="post" action="<?= e(url('reset-password')) ?>">
         <?= Csrf::field() ?>
         <input type="hidden" name="token" value="<?= e($token) ?>">
-        <?php form_field(['label' => 'New password', 'name' => 'password', 'type' => 'password', 'error' => $errors['password'] ?? null, 'autocomplete' => 'new-password', 'hint' => Validator::PASSWORD_HINT, 'maxlength' => 72, 'required' => true]); ?>
+        <?php form_field(['label' => 'New password', 'name' => 'password', 'type' => 'password', 'error' => $errors['password'] ?? null, 'autocomplete' => 'new-password', 'hint' => Validator::PASSWORD_HINT, 'maxlength' => Validator::PASSWORD_MAX, 'minlength' => Validator::PASSWORD_MIN, 'required' => true, 'password_rules' => true]); ?>
         <?php form_field(['label' => 'Confirm new password', 'name' => 'password_confirm', 'type' => 'password', 'autocomplete' => 'new-password', 'required' => true]); ?>
         <button class="btn btn-primary" type="submit">Save new password</button>
       </form>

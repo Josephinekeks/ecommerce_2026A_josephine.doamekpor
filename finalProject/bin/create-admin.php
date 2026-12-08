@@ -4,7 +4,7 @@ declare(strict_types=1);
 /*
  * CLI-only helper to create the first owner (or staff) admin account safely.
  * Usage:
- *   C:\xampp\php\php.exe bin/create-admin.php "Praise Afefa Tutu" owner@example.com "StrongPass1!" owner
+ *   C:\xampp\php\php.exe bin/create-admin.php "Praise Afefa Tutu" owner@example.com "Strong-Pass-2026!" owner
  */
 
 if (PHP_SAPI !== 'cli') {

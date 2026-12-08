@@ -256,6 +256,7 @@ a.utility-item:hover { color: var(--white); text-decoration: underline; text-und
 .bag-line-total { margin: .25rem 0 0; font-weight: 600; }
 .bag-total { display: flex; align-items: baseline; justify-content: space-between; max-width: 28rem; padding: .9rem 0; border-top: 2px solid var(--line); border-bottom: 1px solid var(--line); font-size: 1.15rem; }
 .bag-summary-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+.qty-error { flex-basis: 100%; }                                      /* the quantity message sits on its own line under the box */
 
 /* ---------- 14. Checkout, order summary and policy prose ---------- */
 .checkout-grid { display: grid; gap: 2rem; align-items: start; }

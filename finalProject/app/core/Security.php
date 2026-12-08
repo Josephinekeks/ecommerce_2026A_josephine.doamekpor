@@ -126,10 +126,13 @@ final class Validator
     }
 
     /** Shown under every "new password" field so the rule on the page matches the check on the server. */
-    public const PASSWORD_HINT = 'At least 10 characters, with an uppercase letter, a lowercase letter, a number and a symbol.';
+    public const PASSWORD_MIN = 12;                          // agreed policy: 12 to 64 characters
+    public const PASSWORD_MAX = 64;
+    public const PASSWORD_HINT = '12 to 64 characters, with an uppercase letter, a lowercase letter, a number and a symbol. No space at the start or end.';
 
     /**
-     * At most 72 bytes because bcrypt, PHP's default hashing, ignores anything longer.
+     * 12 to 64 characters (counted with mb_strlen so letters like é count once).
+     * Also at most 72 bytes, because bcrypt, PHP's default hashing, ignores anything longer.
      * A password must mix character types. Spaces by themselves, or a space at either end, are rejected.
      */
     public static function password(string $password, string $confirm, ?string $email = null, ?string $name = null): ?string
@@ -140,11 +143,12 @@ final class Validator
         if ($password !== trim($password)) {
             return 'Do not start or end the password with a space.';
         }
-        if (strlen($password) < 10) {
-            return 'Use at least 10 characters.';
+        $length = mb_strlen($password, 'UTF-8');
+        if ($length < self::PASSWORD_MIN) {
+            return 'Use at least ' . self::PASSWORD_MIN . ' characters.';
         }
-        if (strlen($password) > 72) {
-            return 'Use 72 characters or fewer.';
+        if ($length > self::PASSWORD_MAX || strlen($password) > 72) {
+            return 'Use ' . self::PASSWORD_MAX . ' characters or fewer.';
         }
         $hasLower = preg_match('/[a-z]/', $password) === 1;
         $hasUpper = preg_match('/[A-Z]/', $password) === 1;

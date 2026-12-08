@@ -173,7 +173,9 @@ final class AccountController
     {
         $token = post('token');
         $password = post('password', false);
-        $problem = Validator::password($password, post('password_confirm', false));
+        $ownerId = AuthToken::accountId('customer', 'password_reset', $token); // whose link is this? (does not use it up)
+        $owner = $ownerId !== null ? Customer::findById($ownerId) : null;
+        $problem = Validator::password($password, post('password_confirm', false), $owner['email'] ?? null, $owner['name'] ?? null);
         if ($problem !== null) {                             // show the form again WITHOUT using the link up
             $this->showAuth('reset', 'Choose a new password', ['token' => $token, 'valid' => AuthToken::isValid('customer', 'password_reset', $token), 'errors' => ['password' => $problem]]);
             return;
