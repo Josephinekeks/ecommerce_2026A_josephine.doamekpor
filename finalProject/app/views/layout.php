@@ -84,7 +84,7 @@ $flash = pull_flash();                                         // a one-time mes
       </nav>
 
       <div class="header-actions">
-        <!-- Account dropdown: Log in / Create an account / Your bag -->
+        <!-- Account dropdown: Log in / Create an account  -->
         <div class="has-menu header-menu" data-menu>
           <button class="action-btn menu-btn<?= nav_active('account') ? ' is-active' : '' ?>" type="button" aria-expanded="false" aria-controls="menu-account">
             <?= icon('user', 19) ?><span><?= $account ? 'Account' : 'Log in' ?></span><?= icon('chevron', 15) ?>
@@ -96,7 +96,7 @@ $flash = pull_flash();                                         // a one-time mes
               <li><a href="<?= e(url('login')) ?>">Log in</a></li>
               <li><a href="<?= e(url('register')) ?>">Create an account</a></li>
             <?php endif; ?>
-            <li><a href="<?= e(url('cart')) ?>">Your bag (<?= $bagCount ?>)</a></li>
+           
             <?php if ($adminUser): ?>
               <li><a href="<?= e(url('admin/orders')) ?>">Admin portal</a></li>
             <?php endif; ?>
