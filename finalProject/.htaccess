@@ -1,0 +1,8 @@
+# Fallback for hosts where the web root is the project folder instead of /public.
+# Best practice is to point the web root at /public, so these private folders are never reachable at all.
+Options -Indexes
+RewriteEngine On
+RewriteRule ^(app|database|bin|storage|vendor)(/|$) - [F,L]
+RewriteRule ^(composer\.(json|lock)|README\.md|package(-lock)?\.json)$ - [F,L,NC]
+RewriteRule ^\. - [F,L]
+RewriteRule ^(?!public/)(.*)$ public/$1 [L]

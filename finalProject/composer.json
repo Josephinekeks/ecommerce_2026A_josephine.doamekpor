@@ -1,0 +1,5 @@
+{
+  "name": "pamfet-glow/store",
+  "description": "Pamfet Glow Skincare online store",
+  "require": { "php": ">=8.1", "phpmailer/phpmailer": "^6.9" }
+}

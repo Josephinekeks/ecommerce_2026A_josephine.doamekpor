@@ -1,0 +1,14 @@
+<?php /* Admin login step 1: email & password. */ ?>
+<section class="section">
+  <div class="container narrow">
+    <h1 class="page-title">Admin login</h1>
+    <p class="lede">Authorised staff and owner access only.</p>
+    <?php if (!empty($error)): ?><p class="alert alert-error" role="alert"><?= e($error) ?></p><?php endif; ?>
+    <form class="form" method="post" action="<?= e(url('admin/login')) ?>">
+      <?= Csrf::field() ?>
+      <?php form_field(['label' => 'Admin email', 'name' => 'email', 'type' => 'email', 'value' => $email ?? '', 'autocomplete' => 'email', 'required' => true]); ?>
+      <?php form_field(['label' => 'Password', 'name' => 'password', 'type' => 'password', 'autocomplete' => 'current-password', 'required' => true]); ?>
+      <button class="btn btn-primary" type="submit">Log in</button>
+    </form>
+  </div>
+</section>

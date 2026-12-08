@@ -1,0 +1,9 @@
+# Files that must never go to GitHub
+.env
+vendor/
+storage/logs/*
+storage/mail/*
+public/uploads/products/*
+!storage/logs/.gitkeep
+!storage/mail/.gitkeep
+!public/uploads/products/.gitkeep
