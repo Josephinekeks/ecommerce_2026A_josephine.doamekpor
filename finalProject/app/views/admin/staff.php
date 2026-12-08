@@ -49,7 +49,7 @@
               <option value="owner"<?= ($values['role'] ?? '') === 'owner' ? ' selected' : '' ?>>Owner (full access)</option>
             </select>
           </div>
-          <?php form_field(['label' => 'Password', 'name' => 'password', 'type' => 'password', 'error' => $errors['password'] ?? null, 'hint' => Validator::PASSWORD_HINT, 'maxlength' => 72, 'required' => true]); ?>
+          <?php form_field(['label' => 'Password', 'name' => 'password', 'type' => 'password', 'error' => $errors['password'] ?? null, 'hint' => Validator::PASSWORD_HINT, 'maxlength' => Validator::PASSWORD_MAX, 'minlength' => Validator::PASSWORD_MIN, 'required' => true, 'password_rules' => true]); ?>
           <?php form_field(['label' => 'Confirm password', 'name' => 'password_confirm', 'type' => 'password', 'required' => true]); ?>
           <button class="btn btn-primary" type="submit">Create staff account</button>
         </form>

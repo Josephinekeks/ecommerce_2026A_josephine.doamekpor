@@ -54,7 +54,7 @@
     <form class="form" method="post" action="<?= e(url('account/password')) ?>">
       <?= Csrf::field() ?>
       <?php form_field(['label' => 'Current password', 'name' => 'current_password', 'type' => 'password', 'error' => $errors['current_password'] ?? null, 'autocomplete' => 'current-password', 'required' => true]); ?>
-      <?php form_field(['label' => 'New password', 'name' => 'new_password', 'type' => 'password', 'error' => $errors['new_password'] ?? null, 'autocomplete' => 'new-password', 'hint' => Validator::PASSWORD_HINT, 'maxlength' => 72, 'required' => true]); ?>
+      <?php form_field(['label' => 'New password', 'name' => 'new_password', 'type' => 'password', 'error' => $errors['new_password'] ?? null, 'autocomplete' => 'new-password', 'hint' => Validator::PASSWORD_HINT, 'maxlength' => Validator::PASSWORD_MAX, 'minlength' => Validator::PASSWORD_MIN, 'required' => true, 'password_rules' => true]); ?>
       <?php form_field(['label' => 'Confirm new password', 'name' => 'new_password_confirm', 'type' => 'password', 'autocomplete' => 'new-password', 'required' => true]); ?>
       <button class="btn btn-primary" type="submit">Change password</button>
     </form>

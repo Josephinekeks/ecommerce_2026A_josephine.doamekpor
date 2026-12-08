@@ -1,5 +1,7 @@
 /* script.js: the small amount of JavaScript the site needs. No libraries.
-   1. header menu and dropdown   2. scroll-reveal animation   3. share button on product pages */
+   1. header menu and dropdown   2. scroll-reveal animation   3. share button on product pages
+   4. checkout delivery fields   5. bag quantity check   6. password rules check
+   The server checks everything again; these checks only give a faster, clearer message. */
 (function () {
   'use strict';                                              // strict mode makes JavaScript report mistakes instead of ignoring them
   document.documentElement.classList.add('js');              // I tell the CSS that JavaScript is running; without it the content simply stays visible
@@ -110,7 +112,69 @@
     sync();
   }
 
-  function init() { initHeader(); initReveal(); initShare(); initCheckout(); }
+  /* ---------- 5. Bag quantities: trim spaces, whole numbers only, never more than can be sold ---------- */
+  function initQuantities() {
+    [].forEach.call(document.querySelectorAll('.qty-form'), function (form) {
+      var input = form.querySelector('input[name="qty"]');
+      if (!input) { return; }
+      form.noValidate = true;                                      // I show my own clear message instead of the browser's
+      var message = document.createElement('p');                   // where the problem is explained, read out by screen readers
+      message.className = 'error qty-error';
+      message.setAttribute('role', 'alert');
+      message.hidden = true;
+      form.appendChild(message);
+
+      form.addEventListener('submit', function (event) {
+        var value = input.value.trim();                            // " 3 " becomes "3"
+        input.value = value;
+        var max = parseInt(input.getAttribute('data-max'), 10) || 1;
+        var problem = '';
+        if (value === '') {
+          problem = 'Enter a quantity. Spaces alone are not a number.';
+        } else if (!/^[1-9][0-9]*$/.test(value)) {
+          problem = 'Enter a whole number, like 1 or 2.';
+        } else if (parseInt(value, 10) > max) {
+          problem = 'Only ' + max + ' can be added.';
+        }
+        message.textContent = problem;
+        message.hidden = problem === '';
+        input.setAttribute('aria-invalid', problem ? 'true' : 'false');
+        if (problem) {
+          event.preventDefault();                                  // the form is not sent until the number is fixed
+          input.focus();
+        }
+      });
+    });
+  }
+
+  /* ---------- 6. New passwords: the same rules as Validator::password() on the server ---------- */
+  function passwordProblem(value) {
+    var length = Array.from(value).length;                         // counts letters like é once, as the server does
+    if (value.trim() === '') { return 'Enter a password. Spaces alone are not a password.'; }
+    if (value !== value.trim()) { return 'Do not start or end the password with a space.'; }
+    if (length < 12) { return 'Use at least 12 characters.'; }
+    if (length > 64) { return 'Use 64 characters or fewer.'; }
+    if (!/[a-z]/.test(value) || !/[A-Z]/.test(value) || !/[0-9]/.test(value) || !/[^A-Za-z0-9]/.test(value)) {
+      return 'Use an uppercase letter, a lowercase letter, a number and a symbol.';
+    }
+    return '';
+  }
+
+  function initPasswords() {
+    [].forEach.call(document.querySelectorAll('input[data-password-rules]'), function (input) {
+      var confirm = input.form ? input.form.querySelector('input[name="' + input.name + '_confirm"]') : null;
+      function check() {
+        input.setCustomValidity(input.value === '' ? '' : passwordProblem(input.value)); // empty is left to "required"
+        if (confirm) {
+          confirm.setCustomValidity(confirm.value !== '' && confirm.value !== input.value ? 'The two passwords do not match.' : '');
+        }
+      }
+      input.addEventListener('input', check);
+      if (confirm) { confirm.addEventListener('input', check); }
+    });
+  }
+
+  function init() { initHeader(); initReveal(); initShare(); initCheckout(); initQuantities(); initPasswords(); }
   if (document.readyState === 'loading') {                         // run once the page is ready
     document.addEventListener('DOMContentLoaded', init);
   } else {

@@ -88,6 +88,13 @@ final class AuthToken
         return self::find($accountType, $purpose, $raw) !== null;
     }
 
+    /** The account id a valid token belongs to, without using the token up (so a rejected password keeps the link working). */
+    public static function accountId(string $accountType, string $purpose, string $raw): ?int
+    {
+        $row = self::find($accountType, $purpose, $raw);
+        return $row === null ? null : (int) $row['account_id'];
+    }
+
     /** I use the token up and return the account id, or null when it is invalid, already used or expired. */
     public static function consume(string $accountType, string $purpose, string $raw): ?int
     {

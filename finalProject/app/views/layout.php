@@ -33,6 +33,7 @@ $flash = pull_flash();                                         // a one-time mes
   <?php if ($canonical): ?><meta property="og:url" content="<?= e($canonical) ?>"><?php endif; ?>
   <?php if (!empty($meta['image'])): ?><meta property="og:image" content="<?= e($meta['image']) ?>"><?php endif; ?>
   <!-- fonts: Young Serif for headings and Figtree for text, with safe fallbacks if Google Fonts cannot load -->
+  <link rel="icon" href="<?= e(url('favicon.svg')) ?>" type="image/svg+xml"><!-- the small logo on the browser tab -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Young+Serif&display=swap">
@@ -83,7 +84,7 @@ $flash = pull_flash();                                         // a one-time mes
       </nav>
 
       <div class="header-actions">
-        <!-- Account dropdown: Log in / Create an account / Your bag -->
+        <!-- Account dropdown: Log in / Create an account  -->
         <div class="has-menu header-menu" data-menu>
           <button class="action-btn menu-btn<?= nav_active('account') ? ' is-active' : '' ?>" type="button" aria-expanded="false" aria-controls="menu-account">
             <?= icon('user', 19) ?><span><?= $account ? 'Account' : 'Log in' ?></span><?= icon('chevron', 15) ?>
@@ -95,7 +96,7 @@ $flash = pull_flash();                                         // a one-time mes
               <li><a href="<?= e(url('login')) ?>">Log in</a></li>
               <li><a href="<?= e(url('register')) ?>">Create an account</a></li>
             <?php endif; ?>
-            <li><a href="<?= e(url('cart')) ?>">Your bag (<?= $bagCount ?>)</a></li>
+           
             <?php if ($adminUser): ?>
               <li><a href="<?= e(url('admin/orders')) ?>">Admin portal</a></li>
             <?php endif; ?>
