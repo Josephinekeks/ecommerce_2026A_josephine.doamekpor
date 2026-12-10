@@ -14,7 +14,7 @@ final class AdminController
     public function showLogin(): void
     {
         if (AdminAuth::check()) {
-            redirect('admin/orders');
+            redirect('admin');
         }
         render_private('admin/login', ['email' => '', 'error' => null], 'Admin login');
     }
@@ -22,7 +22,7 @@ final class AdminController
     public function login(): void
     {
         if (AdminAuth::check()) {
-            redirect('admin/orders');
+            redirect('admin');
         }
         $email = Validator::cleanEmail(post('email'));
         $password = post('password', false);
@@ -92,7 +92,7 @@ final class AdminController
         }
 
         flash('Welcome back, ' . explode(' ', (string) $pending['name'])[0] . '.');
-        redirect('admin/orders');
+        redirect('admin');
     }
 
     public function logout(): void
@@ -102,10 +102,23 @@ final class AdminController
         redirect('admin/login');
     }
 
+        /**
+     * The dashboard, the first page after login. Everyone sees the stock alerts and the orders waiting to be packed.
+     * Sales money (revenue, chart, best sellers) is only loaded for the owner, so staff never receive it.
+     */
     public function home(): void
     {
-        AdminAuth::requireAdmin();
-        redirect('admin/orders');
+        $admin = AdminAuth::requireAdmin();
+        $isOwner = $admin['role'] === 'owner';
+        render_private('admin/dashboard', [
+            'admin' => $admin,
+            'isOwner' => $isOwner,
+            'summary' => Dashboard::summary(),
+            'lowStock' => Dashboard::lowStock(),
+            'nearExpiry' => Dashboard::nearExpiry(),
+            'daily' => $isOwner ? Dashboard::dailySales() : [],
+            'bestSellers' => $isOwner ? Dashboard::bestSellers() : [],
+        ], 'Admin: Dashboard');
     }
 
     // ===================== ORDERS =====================
@@ -330,6 +343,20 @@ final class AdminController
         flash('Stock batch recorded (' . $qty . ' units).');
         redirect('admin/products/' . $productId);
     }
+        /** Owner only: the skin quiz tags for one product (skin types, concerns, goals, ingredients it contains). */
+    public function saveTags(string $id): void
+    {
+        AdminAuth::requireOwner();
+        $productId = Validator::wholeNumber($id, 99999999);
+        if ($productId === null || AdminCatalog::findProduct($productId) === null) {
+            abort(404, 'Product not found', 'We could not find that product.');
+        }
+        $ids = is_array($_POST['tags'] ?? null) ? $_POST['tags'] : []; // no box ticked means no tags
+        SkinQuiz::saveTags($productId, $ids);              // the model drops any id that is not a real tag
+        flash('Skin quiz tags saved.');
+        redirect('admin/products/' . $productId);
+    }
+
 
     public function writeOffBatch(string $id): void
     {
@@ -456,6 +483,8 @@ final class AdminController
             'categories' => AdminCatalog::categories(),
             'variants' => $productId ? AdminCatalog::variants($productId) : [],
             'batches' => $productId ? AdminCatalog::batches($productId) : [],
+                        'skinAttributes' => $productId ? SkinQuiz::attributes() : [],
+            'tagIds' => $productId ? SkinQuiz::tagIds($productId) : [],
         ], $product ? 'Edit: ' . $product['name'] : 'Add product');
     }
 

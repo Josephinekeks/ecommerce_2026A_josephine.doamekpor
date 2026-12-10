@@ -67,6 +67,7 @@ $flash = pull_flash();                                         // a one-time mes
         <ul>
           <li><a href="<?= e(url('/')) ?>"<?= nav_attrs('home') ?>>Home</a></li>
           <li><a href="<?= e(url('shop')) ?>"<?= nav_attrs('shop') ?>>Shop</a></li>
+                    <li><a href="<?= e(url('skin-quiz')) ?>"<?= nav_attrs('quiz') ?>>Skin quiz</a></li>
           <?php if ($navCategories): ?>
           <!-- Dropdown: the categories come from the database -->
           <li class="has-menu" data-menu>
@@ -98,7 +99,7 @@ $flash = pull_flash();                                         // a one-time mes
             <?php endif; ?>
            
             <?php if ($adminUser): ?>
-              <li><a href="<?= e(url('admin/orders')) ?>">Admin portal</a></li>
+              <li><a href="<?= e(url('admin')) ?>">Admin portal</a></li>
             <?php endif; ?>
             <?php if ($account): ?>
               <li>
