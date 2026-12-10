@@ -315,6 +315,7 @@ function nav_active(string $section): bool
         'home' => $path === '/',
         'shop' => ($path === '/shop' && !$hasCategory) || str_starts_with($path, '/product/'),
         'categories' => $path === '/shop' && $hasCategory,
+                'quiz' => $path === '/skin-quiz',
         'account' => str_starts_with($path, '/account') || in_array($path, ['/login', '/register'], true),
         default => false,
     };

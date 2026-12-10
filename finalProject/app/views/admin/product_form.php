@@ -164,6 +164,32 @@ $action = $product ? url('admin/products/' . (int) $product['id']) : url('admin/
               <?php endif; ?>
             </div>
           <?php endif; ?>
+                    <!-- Skin quiz tags: the quiz only recommends what is tagged here -->
+          <div class="summary-card section-gap">
+            <h2 class="small-title">Skin quiz tags</h2>
+            <p class="note">Leave all skin types empty if the product suits everyone. Always tick every ingredient it contains, so customers who avoid it never see it.</p>
+            <?php
+            $groupTitles = ['skin_type' => 'Made for these skin types', 'concern' => 'Helps with', 'goal' => 'Supports these goals', 'ingredient_flag' => 'Contains (used for allergy and conflict rules)'];
+            ?>
+            <?php if ($isOwner): ?><form class="form tag-form" method="post" action="<?= e(url('admin/products/' . (int) $product['id'] . '/tags')) ?>"><?= Csrf::field() ?><?php endif; ?>
+              <?php foreach ($groupTitles as $type => $title): ?>
+                <?php if (!empty($skinAttributes[$type])): ?>
+                  <fieldset class="tag-group">
+                    <legend><?= e($title) ?></legend>
+                    <?php foreach ($skinAttributes[$type] as $a): ?>
+                      <label class="check">
+                        <input type="checkbox" name="tags[]" value="<?= (int) $a['id'] ?>"<?= in_array((int) $a['id'], $tagIds, true) ? ' checked' : '' ?><?= $isOwner ? '' : ' disabled' ?>>
+                        <span><?= e($a['name']) ?></span>
+                      </label>
+                    <?php endforeach; ?>
+                  </fieldset>
+                <?php endif; ?>
+              <?php endforeach; ?>
+            <?php if ($isOwner): ?>
+              <button class="btn btn-primary" type="submit">Save tags</button>
+            </form><?php endif; ?>
+          </div>
+ 
         </div>
       <?php endif; ?>
     </div>

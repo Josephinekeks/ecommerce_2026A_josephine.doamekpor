@@ -50,3 +50,15 @@ INSERT IGNORE INTO skin_attributes (type, name, slug) VALUES
  ('goal','Even skin tone','even-tone'),('goal','Deep hydration','hydration'),
  ('ingredient_flag','Contains fragrance','fragrance'),('ingredient_flag','Contains vitamin C','vitamin-c'),
  ('ingredient_flag','Contains retinoids','retinoids'),('ingredient_flag','Contains AHA or BHA acids','acids');
+-- Sample skin quiz tags for the sample products (the owner sets real ones on each product's admin page)
+INSERT IGNORE INTO product_skin_attributes (product_id, attribute_id)
+SELECT t.product_id, a.id FROM (
+  SELECT 1 AS product_id, 'dark-spots' AS slug UNION ALL SELECT 1, 'dullness' UNION ALL SELECT 1, 'even-tone' UNION ALL SELECT 1, 'vitamin-c'
+  UNION ALL SELECT 2, 'dryness' UNION ALL SELECT 2, 'hydration' UNION ALL SELECT 2, 'dry' UNION ALL SELECT 2, 'normal' UNION ALL SELECT 2, 'sensitive'
+  UNION ALL SELECT 3, 'dryness' UNION ALL SELECT 3, 'hydration'
+  UNION ALL SELECT 4, 'dullness' UNION ALL SELECT 4, 'fragrance'
+  UNION ALL SELECT 5, 'dryness' UNION ALL SELECT 5, 'dullness' UNION ALL SELECT 5, 'fragrance'
+  UNION ALL SELECT 6, 'acne'
+  UNION ALL SELECT 8, 'acne' UNION ALL SELECT 8, 'oily' UNION ALL SELECT 8, 'combination'
+) t JOIN skin_attributes a ON a.slug = t.slug;
+ 

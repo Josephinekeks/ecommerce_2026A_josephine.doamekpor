@@ -42,6 +42,36 @@ final class ShopController
         ]);
     }
 
+        /**
+     * The skin quiz. The answers travel in the address (GET), because the quiz only reads data and changes nothing,
+     * and it means a customer can share their result link with a friend.
+     */
+    public function skinQuiz(): void
+    {
+        $attributes = SkinQuiz::attributes();
+        $answers = SkinQuiz::readAnswers($_GET, $attributes);  // only real options survive
+        $submitted = isset($_GET['skin']);
+        $error = null;
+        if ($submitted && $answers['skin'] === '') {
+            $error = 'Choose your skin type to see your routine.';
+        } elseif (is_array($_GET['concerns'] ?? null) && count($_GET['concerns']) > SkinQuiz::MAX_CONCERNS) {
+            $error = 'Choose up to ' . SkinQuiz::MAX_CONCERNS . ' things you would like help with.'; // say so instead of silently dropping one
+        }
+        $result = ($submitted && $error === null) ? SkinQuiz::recommend($answers, $attributes) : null;
+
+        render('skin_quiz', [
+            'attributes' => $attributes,
+            'answers' => $answers,
+            'error' => $error,
+            'result' => $result,
+        ], [
+            'title' => 'Skin quiz: find your routine',
+            'description' => 'Answer a few questions about your skin and get a simple routine from products in stock.',
+            'noindex' => $submitted,                         // result pages stay out of search engines
+        ]);
+    }
+
+
     /** One product page, reached by its slug (for example /product/glow-body-lotion). */
     public function product(string $slug): void
     {

@@ -27,7 +27,9 @@ require BASE_PATH . '/app/models/Catalogue.php';             // products and cat
 require BASE_PATH . '/app/models/Accounts.php';              // customers and login tokens
 require BASE_PATH . '/app/models/Bag.php';                   // the shopping bag kept in the session
 require BASE_PATH . '/app/models/Orders.php';                // orders, payments and stock deduction
-require BASE_PATH . '/app/models/Admin.php';                 // admin products, batches, orders & staff
+require BASE_PATH . '/app/models/Admin.php'; 
+require BASE_PATH . '/app/models/Dashboard.php';                // admin products, batches, orders & staff
+require BASE_PATH . '/app/models/SkinQuiz.php';              // skin quiz, routine rules and product tags
 require BASE_PATH . '/app/controllers/ShopController.php';   // public pages
 require BASE_PATH . '/app/controllers/AccountController.php'; // customer accounts
 require BASE_PATH . '/app/controllers/CartController.php';   // bag: add, change, remove
@@ -69,6 +71,7 @@ $router = new Router();
 $router->get('/', [ShopController::class, 'home']);
 $router->get('/shop', [ShopController::class, 'shop']);
 $router->get('/product/{slug}', [ShopController::class, 'product']);
+$router->get('/skin-quiz', [ShopController::class, 'skinQuiz']);
 $router->get('/privacy', [ShopController::class, 'privacy']);
 $router->get('/delivery-and-returns', [ShopController::class, 'deliveryReturns']);
 $router->get('/cart', [CartController::class, 'show']);
@@ -113,6 +116,7 @@ $router->post('/admin/products/{id}', [AdminController::class, 'updateProduct'])
 $router->post('/admin/products/{id}/variant', [AdminController::class, 'addVariant']);
 $router->post('/admin/products/{id}/variant/update', [AdminController::class, 'updateVariant']);
 $router->post('/admin/products/{id}/batch', [AdminController::class, 'addBatch']);
+$router->post('/admin/products/{id}/tags', [AdminController::class, 'saveTags']);
 $router->post('/admin/products/{id}/batch/writeoff', [AdminController::class, 'writeOffBatch']);
 $router->get('/admin/returns', [AdminController::class, 'returns']);
 $router->post('/admin/returns/{id}/decide', [AdminController::class, 'decideReturn']);
