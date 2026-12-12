@@ -2,14 +2,14 @@
 declare(strict_types=1);
 
 /*
- * AdminController.php: separate owner and staff portal with email MFA,
+ * AdminController.php: separate owner and staff portal with email and password login,
  * role-based access control, products/variants/private-expiry batches, and order fulfilment.
  */
 final class AdminController
 {
     private const DUMMY_HASH = '$2y$10$hWdRg22uiX/KVPRn3CXI7uclwxEi0NetbgcuCmwDzHbIYncSwDktq';
 
-    // ===================== AUTH & EMAIL MFA =====================
+    // ===================== LOGIN (email + password) =====================
 
     public function showLogin(): void
     {
@@ -42,57 +42,16 @@ final class AdminController
                         'id' => (int) $admin['id'],
                     ]);
                 }
-                AdminAuth::clearFailures($email);
-                $code = AdminAuth::startMfa($admin);
-                Mailer::send((string) $admin['email'], (string) $admin['name'], 'admin_login_code', [
-                    'name' => $admin['name'],
-                    'code' => $code,
-                ]);
-                flash('Input verification digits sent to your email.', 'info');
-                redirect('admin/verify');
+                AdminAuth::clearFailures($email);            // a correct login resets the failed-attempt count
+                AdminAuth::completeLogin((int) $admin['id']); // new session id, then remember who is logged in
+                flash('Welcome back, ' . explode(' ', (string) $admin['name'])[0] . '.');
+                redirect('admin');                           // straight to the dashboard
             }
             AdminAuth::recordFailure($email);
             $error = 'The email or password is not correct.';
         }
 
         render_private('admin/login', ['email' => $email, 'error' => $error], 'Admin login');
-    }
-
-    public function showVerify(): void
-    {
-        $pending = AdminAuth::pendingAdmin();
-        if ($pending === null) {
-            flash('Start by entering your admin email and password.', 'info');
-            redirect('admin/login');
-        }
-        render_private('admin/verify', ['email' => $pending['email'], 'error' => null], 'Verify login code');
-    }
-
-    public function verify(): void
-    {
-        $pending = AdminAuth::pendingAdmin();
-        if ($pending === null) {
-            flash('Your login session expired. Please log in again.', 'error');
-            redirect('admin/login');
-        }
-        if (!RateLimit::allow('admin_mfa', 10, 300)) {
-            render_private('admin/verify', ['email' => $pending['email'], 'error' => 'Too many attempts. Please wait a few minutes.'], 'Verify login code');
-            return;
-        }
-
-        $code = preg_replace('/\s+/', '', post('code'));
-        $result = AdminAuth::verifyMfaCode((int) $pending['id'], $code);
-        if (!$result['ok']) {
-            if (!empty($result['expired'])) {
-                flash($result['error'], 'error');
-                redirect('admin/login');
-            }
-            render_private('admin/verify', ['email' => $pending['email'], 'error' => $result['error']], 'Verify login code');
-            return;
-        }
-
-        flash('Welcome back, ' . explode(' ', (string) $pending['name'])[0] . '.');
-        redirect('admin');
     }
 
     public function logout(): void
@@ -102,7 +61,7 @@ final class AdminController
         redirect('admin/login');
     }
 
-        /**
+    /**
      * The dashboard, the first page after login. Everyone sees the stock alerts and the orders waiting to be packed.
      * Sales money (revenue, chart, best sellers) is only loaded for the owner, so staff never receive it.
      */
@@ -343,7 +302,8 @@ final class AdminController
         flash('Stock batch recorded (' . $qty . ' units).');
         redirect('admin/products/' . $productId);
     }
-        /** Owner only: the skin quiz tags for one product (skin types, concerns, goals, ingredients it contains). */
+
+    /** Owner only: the skin quiz tags for one product (skin types, concerns, goals, ingredients it contains). */
     public function saveTags(string $id): void
     {
         AdminAuth::requireOwner();
@@ -357,7 +317,6 @@ final class AdminController
         redirect('admin/products/' . $productId);
     }
 
-
     public function writeOffBatch(string $id): void
     {
         $admin = AdminAuth::requireOwner();
@@ -369,6 +328,198 @@ final class AdminController
             flash('Batch written off to 0 remaining units.', 'info');
         }
         redirect('admin/products/' . (int) $id);
+    }
+
+    // ===================== CATEGORIES & BRANDS (OWNER ONLY) =====================
+    // One page each: a form on the left (add, or edit when an id is in the address) and the list on the right.
+
+    /** GET /admin/categories: the add form and the list. */
+    public function categories(): void
+    {
+        $admin = AdminAuth::requireOwner();                  // staff get "403 not allowed"
+        $this->renderCategories($admin, null, ['name' => '', 'parent_id' => '', 'sort_order' => ''], []);
+    }
+
+    /** GET /admin/categories/{id}: the same page with that category in the form, ready to edit. */
+    public function editCategory(string $id): void
+    {
+        $admin = AdminAuth::requireOwner();
+        $category = $this->findCategoryOr404($id);
+        $values = [
+            'name' => $category['name'],
+            'parent_id' => $category['parent_id'] !== null ? (string) $category['parent_id'] : '',
+            'sort_order' => (string) $category['sort_order'],
+        ];
+        $this->renderCategories($admin, $category, $values, []);
+    }
+
+    /** POST /admin/categories: add a new category. */
+    public function createCategory(): void
+    {
+        $admin = AdminAuth::requireOwner();
+        $this->limitCatalogueEdits();
+        $values = CategoryAdmin::readForm();                 // trimmed and cleaned
+        $errors = CategoryAdmin::validate($values, null);
+        if ($errors) {                                       // show the form again with the messages and what was typed
+            $this->renderCategories($admin, null, $values, $errors);
+            return;
+        }
+        CategoryAdmin::create($values);
+        flash('Category "' . $values['name'] . '" added.'); // flash() is printed through e(), so the name is safe
+        redirect('admin/categories');
+    }
+
+    /** POST /admin/categories/{id}: rename, move or re-order a category. */
+    public function updateCategory(string $id): void
+    {
+        $admin = AdminAuth::requireOwner();
+        $this->limitCatalogueEdits();
+        $category = $this->findCategoryOr404($id);
+        $values = CategoryAdmin::readForm();
+        $errors = CategoryAdmin::validate($values, (int) $category['id']);
+        if ($errors) {
+            $this->renderCategories($admin, $category, $values, $errors);
+            return;
+        }
+        CategoryAdmin::update((int) $category['id'], $values);
+        flash('Category "' . $values['name'] . '" saved.');
+        redirect('admin/categories');
+    }
+
+    /** POST /admin/categories/{id}/delete: remove a category that nothing uses. */
+    public function deleteCategory(string $id): void
+    {
+        AdminAuth::requireOwner();
+        $this->limitCatalogueEdits();
+        $category = $this->findCategoryOr404($id);
+        $error = CategoryAdmin::delete((int) $category['id']);
+        if ($error !== null) {
+            flash('"' . $category['name'] . '" was not removed. ' . $error, 'error');
+            redirect('admin/categories/' . (int) $category['id']);
+        }
+        flash('Category "' . $category['name'] . '" removed.');
+        redirect('admin/categories');
+    }
+
+    /** GET /admin/brands */
+    public function brands(): void
+    {
+        $admin = AdminAuth::requireOwner();
+        $this->renderBrands($admin, null, ['name' => ''], []);
+    }
+
+    /** GET /admin/brands/{id} */
+    public function editBrand(string $id): void
+    {
+        $admin = AdminAuth::requireOwner();
+        $brand = $this->findBrandOr404($id);
+        $this->renderBrands($admin, $brand, ['name' => $brand['name']], []);
+    }
+
+    /** POST /admin/brands */
+    public function createBrand(): void
+    {
+        $admin = AdminAuth::requireOwner();
+        $this->limitCatalogueEdits();
+        $values = BrandAdmin::readForm();
+        $errors = BrandAdmin::validate($values, null);
+        if ($errors) {
+            $this->renderBrands($admin, null, $values, $errors);
+            return;
+        }
+        BrandAdmin::create($values);
+        flash('Brand "' . $values['name'] . '" added.');
+        redirect('admin/brands');
+    }
+
+    /** POST /admin/brands/{id} */
+    public function updateBrand(string $id): void
+    {
+        $admin = AdminAuth::requireOwner();
+        $this->limitCatalogueEdits();
+        $brand = $this->findBrandOr404($id);
+        $values = BrandAdmin::readForm();
+        $errors = BrandAdmin::validate($values, (int) $brand['id']);
+        if ($errors) {
+            $this->renderBrands($admin, $brand, $values, $errors);
+            return;
+        }
+        BrandAdmin::update((int) $brand['id'], $values);
+        flash('Brand "' . $values['name'] . '" saved.');
+        redirect('admin/brands');
+    }
+
+    /** POST /admin/brands/{id}/delete */
+    public function deleteBrand(string $id): void
+    {
+        AdminAuth::requireOwner();
+        $this->limitCatalogueEdits();
+        $brand = $this->findBrandOr404($id);
+        $error = BrandAdmin::delete((int) $brand['id']);
+        if ($error !== null) {
+            flash('"' . $brand['name'] . '" was not removed. ' . $error, 'error');
+            redirect('admin/brands/' . (int) $brand['id']);
+        }
+        flash('Brand "' . $brand['name'] . '" removed.');
+        redirect('admin/brands');
+    }
+
+    private function renderCategories(array $admin, ?array $editing, array $values, array $errors): void
+    {
+        if ($errors) {
+            http_response_code(422);                         // "the form had mistakes"
+        }
+        render_private('admin/categories', [
+            'admin' => $admin,
+            'editing' => $editing,                           // null when adding
+            'values' => $values,
+            'errors' => $errors,
+            'categories' => CategoryAdmin::all(),
+            'parents' => CategoryAdmin::parents(),
+        ], 'Admin: Categories');
+    }
+
+    private function renderBrands(array $admin, ?array $editing, array $values, array $errors): void
+    {
+        if ($errors) {
+            http_response_code(422);
+        }
+        render_private('admin/brands', [
+            'admin' => $admin,
+            'editing' => $editing,
+            'values' => $values,
+            'errors' => $errors,
+            'brands' => BrandAdmin::all(),
+        ], 'Admin: Brands');
+    }
+
+    /** The id comes from the address, so I check it is a real number and a real row. */
+    private function findCategoryOr404(string $id): array
+    {
+        $categoryId = Validator::wholeNumber($id, 99999999);
+        $category = $categoryId !== null ? CategoryAdmin::find($categoryId) : null;
+        if ($category === null) {
+            abort(404, 'Category not found', 'We could not find that category.');
+        }
+        return $category;
+    }
+
+    private function findBrandOr404(string $id): array
+    {
+        $brandId = Validator::wholeNumber($id, 99999999);
+        $brand = $brandId !== null ? BrandAdmin::find($brandId) : null;
+        if ($brand === null) {
+            abort(404, 'Brand not found', 'We could not find that brand.');
+        }
+        return $brand;
+    }
+
+    /** At most 60 category or brand changes a minute, so a stuck button or a script cannot flood the database. */
+    private function limitCatalogueEdits(): void
+    {
+        if (!RateLimit::allow('catalogue-edit', 60, 60)) {
+            abort(429, 'Slow down', 'Too many changes in a short time. Please wait a minute and try again.');
+        }
     }
 
     // ===================== STAFF MANAGEMENT (OWNER ONLY) =====================
@@ -483,7 +634,7 @@ final class AdminController
             'categories' => AdminCatalog::categories(),
             'variants' => $productId ? AdminCatalog::variants($productId) : [],
             'batches' => $productId ? AdminCatalog::batches($productId) : [],
-                        'skinAttributes' => $productId ? SkinQuiz::attributes() : [],
+            'skinAttributes' => $productId ? SkinQuiz::attributes() : [],
             'tagIds' => $productId ? SkinQuiz::tagIds($productId) : [],
         ], $product ? 'Edit: ' . $product['name'] : 'Add product');
     }

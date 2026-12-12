@@ -48,7 +48,7 @@ final class AccountController
                 redirect(next_page() !== '' ? next_page() : 'account'); // go to the page they wanted, or the account page
             }
 
-            // Allow owner/staff accounts to sign in from the main login tab into MFA verification
+            // Owner and staff can also sign in from the main login page; they land on the admin dashboard
             $admin = AdminUser::findByEmail($email);
             $adminOk = password_verify($password, $admin['password_hash'] ?? self::DUMMY_HASH);
             if ($admin !== null && $adminOk && (int) $admin['is_active'] === 1) {
@@ -60,13 +60,9 @@ final class AccountController
                 }
                 Auth::clearFailures($email);
                 AdminAuth::clearFailures($email);
-                $code = AdminAuth::startMfa($admin);
-                Mailer::send((string) $admin['email'], (string) $admin['name'], 'admin_login_code', [
-                    'name' => $admin['name'],
-                    'code' => $code,
-                ]);
-                flash('Input verification digits sent to your email.', 'info');
-                redirect('admin/verify');
+                AdminAuth::completeLogin((int) $admin['id']); // owner and staff go straight to the dashboard
+                flash('Welcome back, ' . explode(' ', (string) $admin['name'])[0] . '.');
+                redirect('admin');
             }
 
             Auth::recordFailure($email);                     // count this failure

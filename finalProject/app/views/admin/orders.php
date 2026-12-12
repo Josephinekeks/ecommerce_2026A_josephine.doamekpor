@@ -2,7 +2,6 @@
 <section class="section">
   <div class="container">
     <h1 class="page-title">Orders</h1>
-    <?php require __DIR__ . '/_nav.php'; ?>
 
     <form class="filter-bar" method="get" action="<?= e(url('admin/orders')) ?>">
       <label class="sr-only" for="ord-q">Search orders</label>

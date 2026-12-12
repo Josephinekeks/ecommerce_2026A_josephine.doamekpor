@@ -24,25 +24,29 @@ final class ShopController
     {
         $q = mb_substr(query('q'), 0, 80);                   // the search words, limited to 80 characters
         $category = preg_replace('/[^a-z0-9-]/', '', strtolower(query('category'))); // category slug: only letters, numbers and dashes
-        $filter = ['q' => $q, 'category' => $category];
+        $brand = preg_replace('/[^a-z0-9-]/', '', strtolower(query('brand')));       // brand slug, cleaned the same way
+        $filter = ['q' => $q, 'category' => $category, 'brand' => $brand];
 
         $total = Catalogue::count($filter);                  // how many products match
         $pages = max(1, (int) ceil($total / Catalogue::PER_PAGE)); // how many pages that makes
         $page = min(max(1, (int) query('page')), $pages);    // the requested page, kept between 1 and the last page
         $products = Catalogue::search($filter, Catalogue::PER_PAGE, ($page - 1) * Catalogue::PER_PAGE);
         $activeCategory = $category !== '' ? Catalogue::findCategory($category) : null; // used for the page heading
+        $activeBrand = $brand !== '' ? Catalogue::findBrand($brand) : null;
 
         render('shop', [
             'products' => $products, 'total' => $total, 'page' => $page, 'pages' => $pages,
             'q' => $q, 'category' => $category, 'activeCategory' => $activeCategory,
-            'categories' => Catalogue::allCategories(),      // fills the category drop-down
+            'brand' => $brand, 'activeBrand' => $activeBrand,
+            'categories' => Catalogue::allCategories(),      // the category list in the side panel
+            'brands' => Catalogue::shopBrands(),             // the brand list in the side panel
         ], [
-            'title' => $activeCategory['name'] ?? ($q !== '' ? 'Search results' : 'Shop all products'),
+            'title' => $activeCategory['name'] ?? $activeBrand['name'] ?? ($q !== '' ? 'Search results' : 'Shop all products'),
             'noindex' => $q !== '',                          // search result pages should not be listed by search engines
         ]);
     }
 
-        /**
+    /**
      * The skin quiz. The answers travel in the address (GET), because the quiz only reads data and changes nothing,
      * and it means a customer can share their result link with a friend.
      */
@@ -70,7 +74,6 @@ final class ShopController
             'noindex' => $submitted,                         // result pages stay out of search engines
         ]);
     }
-
 
     /** One product page, reached by its slug (for example /product/glow-body-lotion). */
     public function product(string $slug): void

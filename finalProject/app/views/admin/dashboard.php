@@ -15,7 +15,6 @@ $gap = 2;                                                    // a thin gap betwe
 <section class="section">
   <div class="container">
     <h1 class="page-title">Dashboard</h1>
-    <?php require __DIR__ . '/_nav.php'; ?>
 
     <!-- 1. Headline numbers. Staff do not see sales money. -->
     <ul class="dash-tiles">

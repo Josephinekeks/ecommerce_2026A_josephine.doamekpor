@@ -1,15 +1,29 @@
 <?php /* Home page. Data from ShopController::home(): $categories and $featured. */ ?>
 
-<!-- Hero: headline and category shortcuts -->
+<!-- Hero: the flyer look. Lilac background, the photo on the right (on top on phones), the slogan and two buttons. -->
 <section class="hero">
   <div class="container hero-inner">
-    <h1 data-reveal>Skincare and body care you can order in a few taps</h1>
-    <p class="hero-sub" data-reveal>See what is in stock, pay with MoMo or card, and have it delivered across Ghana. No account needed.</p>
-    <ul class="chips" data-reveal-group>
-      <?php foreach ($categories as $c): ?>
-        <li data-reveal><a href="<?= e(url('shop?category=' . $c['slug'])) ?>"><?= e($c['name']) ?></a></li>
-      <?php endforeach; ?>
-    </ul>
+    <div class="hero-text">
+      <p class="hero-tag" data-reveal><span>I thought you</span> should see this</p>
+      <h1 data-reveal>Glow from within, shine from the outside.</h1>
+      <p class="hero-sub" data-reveal>Skincare, body care and supplements we trust. See what is in stock, pay with MoMo or card, and get it delivered across Ghana.</p>
+      <div class="hero-actions" data-reveal>
+        <a class="btn btn-primary" href="<?= e(url('shop')) ?>">Shop all products</a>
+        <a class="btn btn-quiet" href="<?= e(url('skin-quiz')) ?>">Take the skin quiz</a>
+      </div>
+      <?php if ($categories): ?>
+        <ul class="chips" data-reveal-group>
+          <?php foreach ($categories as $c): ?>
+            <li data-reveal><a href="<?= e(url('shop?category=' . $c['slug'])) ?>"><?= e($c['name']) ?></a></li>
+          <?php endforeach; ?>
+        </ul>
+      <?php endif; ?>
+    </div>
+    <!-- <picture> gives browsers the small WebP file and older browsers the JPG. alt is empty because the photo is decoration. -->
+    <picture class="hero-photo">
+      <source srcset="<?= e(asset('img/hero.webp')) ?>" type="image/webp">
+      <img src="<?= e(asset('img/hero.jpg')) ?>" alt="" width="854" height="770" fetchpriority="high">
+    </picture>
   </div>
 </section>
 

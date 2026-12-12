@@ -7,7 +7,6 @@
         <a class="btn btn-primary" href="<?= e(url('admin/products/new')) ?>">Add product</a>
       <?php endif; ?>
     </div>
-    <?php require __DIR__ . '/_nav.php'; ?>
 
     <div class="table-wrap">
       <table class="table">
