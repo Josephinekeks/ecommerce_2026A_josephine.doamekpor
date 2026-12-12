@@ -1,6 +1,7 @@
 /* script.js: the small amount of JavaScript the site needs. No libraries.
    1. header menu and dropdown   2. scroll-reveal animation   3. share button on product pages
    4. checkout delivery fields   5. bag quantity check   6. password rules check   7. trim spaces in every form
+   8. skin quiz: one question at a time
    The server checks everything again; these checks only give a faster, clearer message. */
 (function () {
   'use strict';                                              // strict mode makes JavaScript report mistakes instead of ignoring them
@@ -193,7 +194,69 @@
     });
   }
 
-  function init() { initHeader(); initReveal(); initShare(); initCheckout(); initQuantities(); initPasswords(); initTrim(); }
+  /* ---------- 8. Skin quiz: one question at a time ----------
+     Without JavaScript all questions show at once. With it, I hide all but one, show a progress bar,
+     and only let the customer continue when the question is answered properly. The server checks the answers again. */
+  function initQuiz() {
+    var form = document.querySelector('form[data-quiz]');
+    if (!form) { return; }                                         // not the quiz page, or the result is already shown
+    var steps = [].slice.call(form.querySelectorAll('[data-quiz-step]'));
+    var back = form.querySelector('[data-quiz-back]');
+    var next = form.querySelector('[data-quiz-next]');
+    var submit = form.querySelector('[data-quiz-submit]');
+    var bar = form.querySelector('[data-quiz-bar]');
+    var now = form.querySelector('[data-quiz-now]');
+    var error = form.querySelector('[data-quiz-error]');
+    var current = 0;
+
+    function showError(message) {
+      error.textContent = message;
+      error.hidden = message === '';
+    }
+    // I check the question on screen. Returns an error message, or '' when it is fine.
+    function problem(step) {
+      var required = step.getAttribute('data-quiz-required');      // a question that must be answered
+      if (required && !step.querySelector('input[name="' + required + '"]:checked')) {
+        return 'Please choose one answer to continue.';
+      }
+      var max = parseInt(step.getAttribute('data-quiz-max') || '0', 10); // a question with a limit on ticks
+      if (max && step.querySelectorAll('input:checked').length > max) {
+        return 'Please choose no more than ' + max + '.';
+      }
+      return '';
+    }
+    function show(index) {
+      current = index;
+      steps.forEach(function (step, i) { step.hidden = i !== index; }); // only the current question is visible
+      back.hidden = index === 0;
+      next.hidden = index === steps.length - 1;                    // the last question shows "Show my routine" instead
+      submit.hidden = index !== steps.length - 1;
+      bar.value = index + 1;
+      bar.textContent = 'Question ' + (index + 1) + ' of ' + steps.length;
+      now.textContent = String(index + 1);
+      showError('');
+    }
+
+    form.querySelector('[data-quiz-progress]').hidden = false;
+    next.addEventListener('click', function () {
+      var message = problem(steps[current]);
+      if (message) { showError(message); return; }
+      show(current + 1);
+      steps[current].querySelector('legend').focus();              // keyboard and screen reader users start at the new question
+    });
+    back.addEventListener('click', function () { show(current - 1); });
+    form.addEventListener('submit', function (event) {             // last check before sending, in case of a skipped step
+      for (var i = 0; i < steps.length; i++) {
+        var message = problem(steps[i]);
+        if (message) { event.preventDefault(); show(i); showError(message); return; }
+      }
+    });
+    form.addEventListener('change', function () { showError(''); }); // the message goes once they pick something
+    steps.forEach(function (step) { step.querySelector('legend').setAttribute('tabindex', '-1'); }); // lets focus() land on the question
+    show(0);
+  }
+
+  function init() { initHeader(); initReveal(); initShare(); initCheckout(); initQuantities(); initPasswords(); initTrim(); initQuiz(); }
   if (document.readyState === 'loading') {                         // run once the page is ready
     document.addEventListener('DOMContentLoaded', init);
   } else {

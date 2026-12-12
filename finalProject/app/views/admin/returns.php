@@ -2,7 +2,6 @@
 <section class="section">
   <div class="container">
     <h1 class="page-title">Returns &amp; exchanges</h1>
-    <?php require __DIR__ . '/_nav.php'; ?>
 
     <?php if (!$requests): ?>
       <p class="note">No return or exchange requests have been submitted yet.</p>

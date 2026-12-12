@@ -20,15 +20,16 @@ require BASE_PATH . '/app/helpers.php';                      // the toolbox of s
 require BASE_PATH . '/app/core/Database.php';                // MySQL connection
 require BASE_PATH . '/app/core/Router.php';                  // address to controller matching
 require BASE_PATH . '/app/core/Security.php';                // Csrf, Validator and Auth
-require BASE_PATH . '/app/core/AdminAuth.php';               // separate admin/staff MFA & RBAC
+require BASE_PATH . '/app/core/AdminAuth.php';               // separate admin/staff login & roles
 require BASE_PATH . '/app/core/Mailer.php';                  // email
 require BASE_PATH . '/app/core/Paystack.php';                // Paystack API & webhook verification
 require BASE_PATH . '/app/models/Catalogue.php';             // products and categories
 require BASE_PATH . '/app/models/Accounts.php';              // customers and login tokens
 require BASE_PATH . '/app/models/Bag.php';                   // the shopping bag kept in the session
 require BASE_PATH . '/app/models/Orders.php';                // orders, payments and stock deduction
-require BASE_PATH . '/app/models/Admin.php'; 
-require BASE_PATH . '/app/models/Dashboard.php';                // admin products, batches, orders & staff
+require BASE_PATH . '/app/models/Admin.php';                 // admin products, batches, orders & staff
+require BASE_PATH . '/app/models/Dashboard.php';             // admin dashboard: stock alerts and sales figures
+require BASE_PATH . '/app/models/CategoryBrand.php';         // owner tools: add, rename and remove categories and brands
 require BASE_PATH . '/app/models/SkinQuiz.php';              // skin quiz, routine rules and product tags
 require BASE_PATH . '/app/controllers/ShopController.php';   // public pages
 require BASE_PATH . '/app/controllers/AccountController.php'; // customer accounts
@@ -98,12 +99,10 @@ $router->post('/reset-password', [AccountController::class, 'reset']);
 $router->get('/verify-email/{token}', [AccountController::class, 'verifyEmail']);
 $router->get('/account', [AccountController::class, 'account']);
 $router->post('/account/password', [AccountController::class, 'changePassword']);
-// admin portal (owner & staff, MFA + RBAC)
-$router->get('/admin', [AdminController::class, 'home']);
+// admin portal (owner & staff, password login + roles)
+$router->get('/admin', [AdminController::class, 'home']);   // the dashboard
 $router->get('/admin/login', [AdminController::class, 'showLogin']);
 $router->post('/admin/login', [AdminController::class, 'login']);
-$router->get('/admin/verify', [AdminController::class, 'showVerify']);
-$router->post('/admin/verify', [AdminController::class, 'verify']);
 $router->post('/admin/logout', [AdminController::class, 'logout']);
 $router->get('/admin/orders', [AdminController::class, 'orders']);
 $router->get('/admin/orders/{id}', [AdminController::class, 'orderDetail']);
@@ -120,6 +119,17 @@ $router->post('/admin/products/{id}/tags', [AdminController::class, 'saveTags'])
 $router->post('/admin/products/{id}/batch/writeoff', [AdminController::class, 'writeOffBatch']);
 $router->get('/admin/returns', [AdminController::class, 'returns']);
 $router->post('/admin/returns/{id}/decide', [AdminController::class, 'decideReturn']);
+// categories and brands (owner only); every POST is checked for the CSRF token by the router
+$router->get('/admin/categories', [AdminController::class, 'categories']);
+$router->post('/admin/categories', [AdminController::class, 'createCategory']);
+$router->get('/admin/categories/{id}', [AdminController::class, 'editCategory']);
+$router->post('/admin/categories/{id}', [AdminController::class, 'updateCategory']);
+$router->post('/admin/categories/{id}/delete', [AdminController::class, 'deleteCategory']);
+$router->get('/admin/brands', [AdminController::class, 'brands']);
+$router->post('/admin/brands', [AdminController::class, 'createBrand']);
+$router->get('/admin/brands/{id}', [AdminController::class, 'editBrand']);
+$router->post('/admin/brands/{id}', [AdminController::class, 'updateBrand']);
+$router->post('/admin/brands/{id}/delete', [AdminController::class, 'deleteBrand']);
 $router->get('/admin/staff', [AdminController::class, 'staff']);
 $router->post('/admin/staff', [AdminController::class, 'createStaff']);
 $router->post('/admin/staff/toggle', [AdminController::class, 'toggleStaff']);

@@ -262,7 +262,9 @@ function render(string $view, array $data = [], array $meta = []): void
     ob_start();                                              // I capture the template's output instead of printing it straight away
     require BASE_PATH . '/app/views/' . $view . '.php';      // I run the page's own template
     $content = ob_get_clean();                               // I keep what it produced
-    require BASE_PATH . '/app/views/layout.php';             // the layout prints header, footer and places $content inside
+    // admin pages (except the login page) get the admin frame with the sidebar; every other page gets the shop frame
+    $isAdminPage = str_starts_with($view, 'admin/') && $view !== 'admin/login';
+    require BASE_PATH . '/app/views/' . ($isAdminPage ? 'admin/_layout.php' : 'layout.php'); // prints the frame and places $content inside
 }
 
 /** I show a page that search engines should not list (login, account and similar). */
@@ -315,7 +317,7 @@ function nav_active(string $section): bool
         'home' => $path === '/',
         'shop' => ($path === '/shop' && !$hasCategory) || str_starts_with($path, '/product/'),
         'categories' => $path === '/shop' && $hasCategory,
-                'quiz' => $path === '/skin-quiz',
+        'quiz' => $path === '/skin-quiz',
         'account' => str_starts_with($path, '/account') || in_array($path, ['/login', '/register'], true),
         default => false,
     };
@@ -342,6 +344,16 @@ function icon(string $name, int $size = 22): string
         'chevron' => '<path d="M6 9l6 6 6-6"/>',
         'clock'   => '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
         'ghost'   => '<path d="M5 21V11a7 7 0 0 1 14 0v10l-2.33-1.8L14.33 21 12 19.2 9.67 21 7.33 19.2z"/><circle cx="9.5" cy="11" r=".6"/><circle cx="14.5" cy="11" r=".6"/>',
+        // icons for the admin sidebar
+        'grid'    => '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+        'receipt' => '<path d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
+        'box'     => '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+        'folder'  => '<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+        'tag'     => '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/>',
+        'undo'    => '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+        'users'   => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+        'store'   => '<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/>',
+        'logout'  => '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>',
     ];
     if (!isset($paths[$name])) {                             // an unknown icon name draws nothing
         return '';

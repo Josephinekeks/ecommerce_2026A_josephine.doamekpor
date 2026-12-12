@@ -2,7 +2,6 @@
 <section class="section">
   <div class="container">
     <h1 class="page-title">Staff accounts</h1>
-    <?php require __DIR__ . '/_nav.php'; ?>
 
     <div class="checkout-grid">
       <div class="summary-card">

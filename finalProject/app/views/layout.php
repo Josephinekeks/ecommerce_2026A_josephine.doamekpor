@@ -33,7 +33,8 @@ $flash = pull_flash();                                         // a one-time mes
   <?php if ($canonical): ?><meta property="og:url" content="<?= e($canonical) ?>"><?php endif; ?>
   <?php if (!empty($meta['image'])): ?><meta property="og:image" content="<?= e($meta['image']) ?>"><?php endif; ?>
   <!-- fonts: Young Serif for headings and Figtree for text, with safe fallbacks if Google Fonts cannot load -->
-  <link rel="icon" href="<?= e(url('favicon.svg')) ?>" type="image/svg+xml"><!-- the small logo on the browser tab -->
+  <link rel="icon" href="<?= e(asset('img/favicon-64.png')) ?>" type="image/png"><!-- the PG logo on the browser tab -->
+  <link rel="apple-touch-icon" href="<?= e(asset('img/apple-touch-icon.png')) ?>"><!-- the icon when someone adds the shop to their phone's home screen -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Young+Serif&display=swap">
@@ -57,17 +58,16 @@ $flash = pull_flash();                                         // a one-time mes
   <!-- Main header: wordmark, menu, account and bag. It stays at the top while scrolling. -->
   <header class="site-header">
     <div class="container header-row">
-      <!-- When the owner's logo file is ready, replace the two spans with: <img src="<?= e(asset('logo.svg')) ?>" alt="Pamfet Glow" height="40"> -->
+      <!-- The owner's PG logo with the name beside it. width and height stop the page jumping while it loads. -->
       <a class="brand" href="<?= e(url('/')) ?>" aria-label="Pamfet Glow Skincare, home">
-        <span class="brand-name">Pamfet Glow</span>
-        <span class="brand-tag">skincare</span>
+        <img class="brand-logo" src="<?= e(asset('img/logo-header.png')) ?>" alt="Pamfet Glow" width="208" height="48">
       </a>
 
       <nav class="main-nav" id="site-nav" aria-label="Main">
         <ul>
           <li><a href="<?= e(url('/')) ?>"<?= nav_attrs('home') ?>>Home</a></li>
           <li><a href="<?= e(url('shop')) ?>"<?= nav_attrs('shop') ?>>Shop</a></li>
-                    <li><a href="<?= e(url('skin-quiz')) ?>"<?= nav_attrs('quiz') ?>>Skin quiz</a></li>
+          <li><a href="<?= e(url('skin-quiz')) ?>"<?= nav_attrs('quiz') ?>>Skin quiz</a></li>
           <?php if ($navCategories): ?>
           <!-- Dropdown: the categories come from the database -->
           <li class="has-menu" data-menu>
@@ -85,7 +85,7 @@ $flash = pull_flash();                                         // a one-time mes
       </nav>
 
       <div class="header-actions">
-        <!-- Account dropdown: Log in / Create an account  -->
+        <!-- Account dropdown: Log in / Create an account -->
         <div class="has-menu header-menu" data-menu>
           <button class="action-btn menu-btn<?= nav_active('account') ? ' is-active' : '' ?>" type="button" aria-expanded="false" aria-controls="menu-account">
             <?= icon('user', 19) ?><span><?= $account ? 'Account' : 'Log in' ?></span><?= icon('chevron', 15) ?>
@@ -97,7 +97,6 @@ $flash = pull_flash();                                         // a one-time mes
               <li><a href="<?= e(url('login')) ?>">Log in</a></li>
               <li><a href="<?= e(url('register')) ?>">Create an account</a></li>
             <?php endif; ?>
-           
             <?php if ($adminUser): ?>
               <li><a href="<?= e(url('admin')) ?>">Admin portal</a></li>
             <?php endif; ?>
@@ -150,7 +149,7 @@ $flash = pull_flash();                                         // a one-time mes
     <div class="container footer-grid">
       <!-- Brand blurb and shop button -->
       <div class="footer-brand">
-        <p class="footer-wordmark">Pamfet Glow <span>skincare</span></p>
+        <p class="footer-wordmark"><img src="<?= e(asset('img/logo-white.png')) ?>" alt="Pamfet Glow" width="180" height="110"></p>
         <p class="footer-about">Skincare, body care and supplements we trust. Every expiry date is checked before an order ships.</p>
         <a class="btn btn-rose" href="<?= e(url('shop')) ?>"><?= icon('bag', 18) ?> Shop all products</a>
       </div>
@@ -167,13 +166,13 @@ $flash = pull_flash();                                         // a one-time mes
       </div>
       <?php endif; ?>
 
-      <!-- Brands with the most products; each link searches the shop for that brand -->
+      <!-- Brands with the most products; each link shows that brand's products in the shop -->
       <?php if ($footerBrands): ?>
       <div>
         <h2 class="footer-title">Brands we stock</h2>
         <ul class="footer-list">
           <?php foreach ($footerBrands as $brand): ?>
-            <li><a href="<?= e(url('shop?q=' . rawurlencode($brand['name']))) ?>"><?= e($brand['name']) ?></a></li>
+            <li><a href="<?= e(url('shop?brand=' . $brand['slug'])) ?>"><?= e($brand['name']) ?></a></li>
           <?php endforeach; ?>
         </ul>
       </div>

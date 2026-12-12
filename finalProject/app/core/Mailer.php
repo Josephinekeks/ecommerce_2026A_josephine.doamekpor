@@ -81,7 +81,7 @@ final class Mailer
                     self::heading('Your order is ready for pickup')
                     . self::para('Hi ' . e($d['order']['customer_name']) . ', order <strong>' . e($d['order']['public_ref']) . '</strong> is packed and ready to collect in ' . e(business_location()) . '.')
                     . self::para('Message us on WhatsApp to arrange a time, and bring your order reference with you.')
-                    . self::para('If something is wrong with your order, you can ask for a return or exchange within 48 hours of today.')]
+                    . self::para('If something is wrong with your order, you can ask for a return or exchange within 48 hours of collecting it.')]
                 : ['Your Pamfet Glow order is on its way',
                     self::heading('Your order is on its way')
                     . self::para('Hi ' . e($d['order']['customer_name']) . ', order <strong>' . e($d['order']['public_ref']) . '</strong> is out for delivery'
@@ -93,6 +93,9 @@ final class Mailer
             'order_delivered' => ['Your Pamfet Glow order ' . $d['order']['public_ref'] . ' has been ' . (($d['order']['fulfilment_method'] ?? '') === 'pickup' ? 'collected' : 'delivered'),
                 self::heading(($d['order']['fulfilment_method'] ?? '') === 'pickup' ? 'Order collected' : 'Order delivered')
                 . self::para('Hi ' . e($d['order']['customer_name']) . ', your order <strong>' . e($d['order']['public_ref']) . '</strong> has been marked as ' . (($d['order']['fulfilment_method'] ?? '') === 'pickup' ? 'collected' : 'delivered') . '.')
+                . (($d['order']['fulfilment_method'] ?? '') === 'pickup'
+                    ? self::para('If something is wrong with your order, you can ask for a return or exchange within 48 hours from now, on your order page.')
+                    : '')
                 . self::para('Thank you for shopping with Pamfet Glow Skincare! If you need anything, message us on WhatsApp.')],
 
             'return_requested' => ['We received your ' . $d['type'] . ' request for ' . $d['order']['public_ref'],
@@ -116,12 +119,6 @@ final class Mailer
                     : ($d['status'] === 'completed'
                         ? 'Your return or exchange has been completed. Thank you for shopping with Pamfet Glow.'
                         : 'If you have questions about this decision, message us on WhatsApp with your order reference.'))],
-
-            'admin_login_code' => ['Your Pamfet Glow admin login code: ' . $d['code'],
-                self::heading('Admin login verification')
-                . self::para('Hi ' . e($d['name']) . ', enter this one-time 6-digit code to complete your admin login:')
-                . '<p style="margin:12px 0 20px;font-size:28px;font-weight:bold;letter-spacing:6px;color:#5E1636;">' . e($d['code']) . '</p>'
-                . self::para('This code expires in 10 minutes. If you did not try to log in, change your password immediately.', true)],
 
             default => throw new InvalidArgumentException('Unknown email template: ' . $name), // a typo in a template name fails loudly
         };

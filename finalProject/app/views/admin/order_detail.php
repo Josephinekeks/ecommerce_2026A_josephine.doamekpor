@@ -3,7 +3,6 @@
   <div class="container">
     <p><a class="text-link" href="<?= e(url('admin/orders')) ?>">&larr; All orders</a></p>
     <h1 class="page-title">Order <?= e($order['public_ref']) ?></h1>
-    <?php require __DIR__ . '/_nav.php'; ?>
 
     <div class="checkout-grid">
       <div class="summary-card">

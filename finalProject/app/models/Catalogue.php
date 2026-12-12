@@ -38,10 +38,25 @@ final class Catalogue
     public static function topBrands(int $limit = 6): array
     {
         return Database::all(
-            'SELECT b.name FROM brands b JOIN products p ON p.brand_id = b.id AND p.is_active = 1
+            'SELECT b.name, b.slug FROM brands b JOIN products p ON p.brand_id = b.id AND p.is_active = 1
            GROUP BY b.id, b.name ORDER BY COUNT(p.id) DESC, b.name LIMIT :limit',
             ['limit' => $limit]
         );
+    }
+
+    /** Brands that have at least one product on sale, with how many, for the shop's side panel. */
+    public static function shopBrands(): array
+    {
+        return Database::all(
+            'SELECT b.name, b.slug, COUNT(p.id) AS product_count
+               FROM brands b JOIN products p ON p.brand_id = b.id AND p.is_active = 1
+           GROUP BY b.id, b.name, b.slug ORDER BY b.name'
+        );
+    }
+
+    public static function findBrand(string $slug): ?array
+    {
+        return Database::one('SELECT id, name, slug FROM brands WHERE slug = :slug', ['slug' => $slug]);
     }
 
     // ---------- searching the shop ----------
@@ -60,6 +75,11 @@ final class Catalogue
         if ($category !== '') {                              // a main category also includes its sub-categories
             $where .= ' AND (c.slug = :cat1 OR c.parent_id = (SELECT id FROM categories WHERE slug = :cat2))';
             $params['cat1'] = $params['cat2'] = $category;
+        }
+        $brand = (string) ($filter['brand'] ?? '');          // the brand slug
+        if ($brand !== '') {
+            $where .= ' AND b.slug = :brand';
+            $params['brand'] = $brand;
         }
         return $where;
     }

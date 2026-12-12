@@ -7,7 +7,6 @@ $action = $product ? url('admin/products/' . (int) $product['id']) : url('admin/
   <div class="container">
     <p><a class="text-link" href="<?= e(url('admin/products')) ?>">&larr; All products</a></p>
     <h1 class="page-title"><?= $product ? 'Manage: ' . e($product['name']) : 'Add product' ?></h1>
-    <?php require __DIR__ . '/_nav.php'; ?>
 
     <div class="checkout-grid">
       <div>
@@ -164,7 +163,8 @@ $action = $product ? url('admin/products/' . (int) $product['id']) : url('admin/
               <?php endif; ?>
             </div>
           <?php endif; ?>
-                    <!-- Skin quiz tags: the quiz only recommends what is tagged here -->
+
+          <!-- Skin quiz tags: the quiz only recommends what is tagged here -->
           <div class="summary-card section-gap">
             <h2 class="small-title">Skin quiz tags</h2>
             <p class="note">Leave all skin types empty if the product suits everyone. Always tick every ingredient it contains, so customers who avoid it never see it.</p>
@@ -189,7 +189,6 @@ $action = $product ? url('admin/products/' . (int) $product['id']) : url('admin/
               <button class="btn btn-primary" type="submit">Save tags</button>
             </form><?php endif; ?>
           </div>
- 
         </div>
       <?php endif; ?>
     </div>
