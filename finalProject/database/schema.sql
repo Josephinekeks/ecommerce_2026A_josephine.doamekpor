@@ -1,3 +1,13 @@
+-- AI Contribution: 40%
+-- Independent Contribution: 60%
+--
+-- AI-assisted sections:
+-- - Table design and SQL scripts.
+--
+-- Independently developed:
+-- - Built on the weekly lab outline code and refactored into this MVC structure.
+-- - Approving the database design, setting up the database locally and on the school server.
+
 -- Pamfet Glow Skincare: database schema (MySQL 8 / MariaDB 10.4+, InnoDB, utf8mb4)
 -- Import into an existing, empty database:  mysql -u USER -p DBNAME < database/schema.sql
 SET NAMES utf8mb4;
@@ -71,7 +81,7 @@ CREATE TABLE IF NOT EXISTS product_variants (
 ) ENGINE=InnoDB;
 
 -- Stock is held in batches so expiry dates stay private to the admin and
--- expired stock is never offered for sale (see v_variant_stock below).
+-- expired stock is never offered for sale (the stock queries skip expired batches).
 CREATE TABLE IF NOT EXISTS stock_batches (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   variant_id INT UNSIGNED NOT NULL,
@@ -97,14 +107,8 @@ CREATE TABLE IF NOT EXISTS stock_movements (
   INDEX idx_movements_variant (variant_id, created_at)
 ) ENGINE=InnoDB;
 
--- Sellable quantity per variant: unexpired batches only. The storefront reads this view.
-CREATE OR REPLACE VIEW v_variant_stock AS
-SELECT v.id AS variant_id, COALESCE(SUM(b.qty_remaining), 0) AS available_qty
-FROM product_variants v
-LEFT JOIN stock_batches b
-  ON b.variant_id = v.id AND b.qty_remaining > 0
- AND (b.expiry_date IS NULL OR b.expiry_date >= CURRENT_DATE)
-GROUP BY v.id;
+-- Sellable quantity per variant is worked out in the queries themselves (unexpired batches only),
+-- because the school server does not allow CREATE VIEW.
 
 -- ---------- Skin quiz and routine rules (used from the recommendation phase) ----------
 CREATE TABLE IF NOT EXISTS skin_attributes (

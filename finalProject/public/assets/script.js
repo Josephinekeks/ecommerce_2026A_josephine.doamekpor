@@ -1,3 +1,15 @@
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Front controller and route map, styling and small client-side scripts.
+ *
+ * Independently developed:
+ * - Built on the weekly lab outline code and refactored into this MVC structure.
+ * - Look and feel choices (colours, branding), testing on different screen sizes.
+ */
+
 /* script.js: the small amount of JavaScript the site needs. No libraries.
    1. header menu and dropdown   2. scroll-reveal animation   3. share button on product pages
    4. checkout delivery fields   5. bag quantity check   6. password rules check   7. trim spaces in every form

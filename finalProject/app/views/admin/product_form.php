@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Page templates, forms and output escaping.
+ *
+ * Independently developed:
+ * - Built on the weekly lab outline code and refactored into this MVC structure.
+ * - Content and wording from the owner, branding (logo, flyers, photos).
+ * - Later stages applied by hand, checking layouts on phone and desktop sizes.
+ */
 /* Admin product form, variants & private batch stock. Data: $admin, $product, $values, $errors, $brands, $categories, $variants, $batches. */
 $isOwner = $admin['role'] === 'owner';
 $action = $product ? url('admin/products/' . (int) $product['id']) : url('admin/products/new');
@@ -53,8 +65,8 @@ $action = $product ? url('admin/products/' . (int) $product['id']) : url('admin/
           </div>
 
           <div class="field<?= !empty($errors['image']) ? ' has-error' : '' ?>">
-            <label for="f-image">Product photo (JPG, PNG, or WebP, max 2 MB)</label>
-            <input id="f-image" type="file" name="image" accept="image/jpeg,image/png,image/webp">
+            <label for="f-image">Product photo (JPG, JFIF, PNG, or WebP, max 2 MB)</label>
+            <input id="f-image" type="file" name="image" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.jfif,.png,.webp">
             <?php if (!empty($errors['image'])): ?><p class="error"><?= e($errors['image']) ?></p><?php endif; ?>
             <?php if (!empty($values['image_path'])): ?>
               <p class="hint">Current photo: <?= e(basename((string) $values['image_path'])) ?></p>

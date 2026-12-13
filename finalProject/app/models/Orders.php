@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Database queries and the rules for stock, orders, returns, dashboard and skin quiz.
+ *
+ * Independently developed:
+ * - Built on the weekly lab outline code and refactored into this MVC structure.
+ * - Business rules and skin quiz rules agreed with the owner.
+ * - Changes needed for the school server database (no views), product data and testing.
+ */
 declare(strict_types=1);
 
 /*

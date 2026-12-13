@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Table design and SQL scripts.
+ *
+ * Independently developed:
+ * - Built on the weekly lab outline code and refactored into this MVC structure.
+ * - Approving the database design, setting up the database locally and on the school server.
+ */
 declare(strict_types=1);
 
 /*

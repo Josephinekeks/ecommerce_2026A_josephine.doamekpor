@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Page templates, forms and output escaping.
+ *
+ * Independently developed:
+ * - Built on the weekly lab outline code and refactored into this MVC structure.
+ * - Content and wording from the owner, branding (logo, flyers, photos).
+ * - Later stages applied by hand, checking layouts on phone and desktop sizes.
+ */
 /* Product page. Data from ShopController::product(): $product and $variants. */
 $image = product_image($product['image_path']);               // the photo link, or null
 $anyAvailable = (bool) array_filter($variants, fn ($v) => (int) $v['available_qty'] > 0); // is at least one size or shade in stock?

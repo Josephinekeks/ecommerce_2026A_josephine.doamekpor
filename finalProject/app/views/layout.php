@@ -1,5 +1,17 @@
 <?php
 /*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Page templates, forms and output escaping.
+ *
+ * Independently developed:
+ * - Built on the weekly lab outline code and refactored into this MVC structure.
+ * - Content and wording from the owner, branding (logo, flyers, photos).
+ * - Later stages applied by hand, checking layouts on phone and desktop sizes.
+ */
+/*
  * layout.php is the frame around every page: the <head>, the header, the footer and the floating chat button.
  * render() hands it $content (the page's own HTML) and $meta (title, description and so on).
  */

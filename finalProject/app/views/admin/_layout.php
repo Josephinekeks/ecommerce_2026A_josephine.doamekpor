@@ -1,5 +1,17 @@
 <?php
 /*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Page templates, forms and output escaping.
+ *
+ * Independently developed:
+ * - Built on the weekly lab outline code and refactored into this MVC structure.
+ * - Content and wording from the owner, branding (logo, flyers, photos).
+ * - Later stages applied by hand, checking layouts on phone and desktop sizes.
+ */
+/*
  * admin/_layout.php: the frame around every admin page (not the login or code pages).
  * A dark sidebar on the left with the menu, a top bar with "Welcome" and Sign out, then the page itself.
  * On phones the sidebar becomes a bar at the top with a Menu button that opens the links.

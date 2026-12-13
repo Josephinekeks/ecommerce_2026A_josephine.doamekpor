@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Request handling, input checks and access control for each page.
+ *
+ * Independently developed:
+ * - Built on the weekly lab outline code and refactored into this MVC structure.
+ * - Business rules (delivery paid to courier, 48-hour return window from pickup).
+ * - Integration testing of every route in the browser and fixing issues found.
+ */
 declare(strict_types=1);
 
 /*

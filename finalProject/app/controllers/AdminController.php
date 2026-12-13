@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Request handling, input checks and access control for each page.
+ *
+ * Independently developed:
+ * - Built on the weekly lab outline code and refactored into this MVC structure.
+ * - Business rules (delivery paid to courier, 48-hour return window from pickup).
+ * - Integration testing of every route in the browser and fixing issues found.
+ */
 declare(strict_types=1);
 
 /*
@@ -729,6 +741,8 @@ final class AdminController
             return ['ok' => false, 'error' => 'Photo must be 2 MB or smaller.'];
         }
 
+        // The file type is decided from the file's real content, never from its name.
+        // .jfif files are ordinary JPEGs (image/jpeg), so they pass here and are saved as .jpg.
         $finfo = new finfo(FILEINFO_MIME_TYPE);
         $mime = (string) $finfo->file($tmp);
         $ext = match ($mime) {
@@ -737,8 +751,10 @@ final class AdminController
             'image/webp' => 'webp',
             default => null,
         };
-        if ($ext === null || @getimagesize($tmp) === false) {
-            return ['ok' => false, 'error' => 'Upload a valid JPG, PNG or WebP image.'];
+        $info = @getimagesize($tmp);
+        // Second check: the image decoder must agree with finfo about the type.
+        if ($ext === null || $info === false || ($info['mime'] ?? '') !== $mime) {
+            return ['ok' => false, 'error' => 'Upload a valid JPG, JFIF, PNG or WebP image.'];
         }
 
         $dir = BASE_PATH . '/public/uploads/products';

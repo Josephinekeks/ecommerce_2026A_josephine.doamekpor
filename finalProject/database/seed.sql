@@ -1,3 +1,13 @@
+-- AI Contribution: 40%
+-- Independent Contribution: 60%
+--
+-- AI-assisted sections:
+-- - Table design and SQL scripts.
+--
+-- Independently developed:
+-- - Built on the weekly lab outline code and refactored into this MVC structure.
+-- - Approving the database design, setting up the database locally and on the school server.
+
 -- SAMPLE DATA for development and demos only. Replace with the owner's real products.
 SET NAMES utf8mb4;
 

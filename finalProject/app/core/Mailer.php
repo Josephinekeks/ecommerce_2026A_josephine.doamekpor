@@ -1,4 +1,17 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Security layer: CSRF tokens, input validation and whitespace trimming, rate limiting, login lockout, password rules, security headers.
+ * - Database, mail and payment wrapper classes and routing.
+ *
+ * Independently developed:
+ * - Built on the weekly lab outline code and refactored into this MVC structure.
+ * - Business rules decided with the owner (password policy, admin sign-in without an email code).
+ * - Configuration (.env, Paystack test keys, APP_KEY), testing in the browser and on the school server.
+ */
 declare(strict_types=1);
 
 use PHPMailer\PHPMailer\PHPMailer; // I use the PHPMailer library to talk to the SMTP mail server

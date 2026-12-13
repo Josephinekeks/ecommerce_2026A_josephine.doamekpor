@@ -1,3 +1,15 @@
+<?php /*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Page templates, forms and output escaping.
+ *
+ * Independently developed:
+ * - Built on the weekly lab outline code and refactored into this MVC structure.
+ * - Content and wording from the owner, branding (logo, flyers, photos).
+ * - Later stages applied by hand, checking layouts on phone and desktop sizes.
+ */ ?>
 <?php /* Privacy Notice page (Ghana Data Protection Act, 2012 - Act 843). */ ?>
 <section class="section">
   <div class="container narrow prose">

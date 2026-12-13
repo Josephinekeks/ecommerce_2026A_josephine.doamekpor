@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Page templates, forms and output escaping.
+ *
+ * Independently developed:
+ * - Built on the weekly lab outline code and refactored into this MVC structure.
+ * - Content and wording from the owner, branding (logo, flyers, photos).
+ * - Later stages applied by hand, checking layouts on phone and desktop sizes.
+ */
 /* Order confirmation and tracking page. Data from CheckoutController::order(): $order, $items, $history, $trackingUrl. */
 $statusLabel = match ((string) $order['status']) {          // customer-friendly wording; pickup orders have no courier
     'pending_payment' => 'Waiting for payment',

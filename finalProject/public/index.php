@@ -1,4 +1,15 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Front controller and route map, styling and small client-side scripts.
+ *
+ * Independently developed:
+ * - Built on the weekly lab outline code and refactored into this MVC structure.
+ * - Look and feel choices (colours, branding), testing on different screen sizes.
+ */
 declare(strict_types=1);
 
 /*

@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Database queries and the rules for stock, orders, returns, dashboard and skin quiz.
+ *
+ * Independently developed:
+ * - Built on the weekly lab outline code and refactored into this MVC structure.
+ * - Business rules and skin quiz rules agreed with the owner.
+ * - Changes needed for the school server database (no views), product data and testing.
+ */
 declare(strict_types=1);
 
 /*
@@ -82,7 +94,7 @@ final class AdminCatalog
                JOIN brands b ON b.id = p.brand_id
                JOIN categories c ON c.id = p.category_id
           LEFT JOIN product_variants v ON v.product_id = p.id AND v.is_active = 1
-          LEFT JOIN v_variant_stock s ON s.variant_id = v.id
+          LEFT JOIN (SELECT sb2.variant_id, SUM(sb2.qty_remaining) AS available_qty FROM stock_batches sb2 WHERE sb2.qty_remaining > 0 AND (sb2.expiry_date IS NULL OR sb2.expiry_date >= CURRENT_DATE) GROUP BY sb2.variant_id) s ON s.variant_id = v.id
            GROUP BY p.id, p.name, p.slug, p.is_active, p.image_path, b.name, c.name
            ORDER BY p.created_at DESC, p.id DESC'
         );
@@ -98,7 +110,7 @@ final class AdminCatalog
         return Database::all(
             'SELECT v.*, COALESCE(s.available_qty, 0) AS available_qty
                FROM product_variants v
-          LEFT JOIN v_variant_stock s ON s.variant_id = v.id
+          LEFT JOIN (SELECT sb2.variant_id, SUM(sb2.qty_remaining) AS available_qty FROM stock_batches sb2 WHERE sb2.qty_remaining > 0 AND (sb2.expiry_date IS NULL OR sb2.expiry_date >= CURRENT_DATE) GROUP BY sb2.variant_id) s ON s.variant_id = v.id
               WHERE v.product_id = :pid
               ORDER BY v.id',
             ['pid' => $productId]
@@ -411,9 +423,8 @@ final class AdminOrders
                 return null;
             }
 
-            
             // Only these moves are allowed: a new request is approved or rejected, and an approved one is completed.
-            
+            // Without this check, a hand-made form could jump straight to "completed" or reopen a closed request.
             $allowed = [
                 'requested' => ['approved', 'rejected'],
                 'approved' => ['completed'],

@@ -1,5 +1,17 @@
 <?php
 /*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Page templates, forms and output escaping.
+ *
+ * Independently developed:
+ * - Built on the weekly lab outline code and refactored into this MVC structure.
+ * - Content and wording from the owner, branding (logo, flyers, photos).
+ * - Later stages applied by hand, checking layouts on phone and desktop sizes.
+ */
+/*
  * auth.php: one template for the four account forms. The controller sets $form to say which one to show:
  * 'login', 'register', 'forgot' or 'reset'.
  * Other values: $values (what the visitor typed), $errors (message per field), $error (general message),

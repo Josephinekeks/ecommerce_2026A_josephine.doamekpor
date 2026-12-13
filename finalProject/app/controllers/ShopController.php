@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Request handling, input checks and access control for each page.
+ *
+ * Independently developed:
+ * - Built on the weekly lab outline code and refactored into this MVC structure.
+ * - Business rules (delivery paid to courier, 48-hour return window from pickup).
+ * - Integration testing of every route in the browser and fixing issues found.
+ */
 declare(strict_types=1);
 
 /*
@@ -141,9 +153,9 @@ final class ShopController
 
         $existing = array_column($pdo->query('SHOW FULL TABLES')->fetchAll(PDO::FETCH_NUM), 0); // every table and view in the database
         $missing = [];
-        foreach (['brands', 'categories', 'products', 'product_variants', 'stock_batches', 'stock_movements', 'customers', 'orders', 'order_items', 'order_status_history', 'payments', 'webhook_events', 'subscribers', 'admins', 'email_log', 'auth_tokens', 'login_attempts', 'v_variant_stock'] as $table) {
+        foreach (['brands', 'categories', 'products', 'product_variants', 'stock_batches', 'stock_movements', 'customers', 'orders', 'order_items', 'order_status_history', 'payments', 'webhook_events', 'subscribers', 'admins', 'email_log', 'auth_tokens', 'login_attempts'] as $table) {
             $found = in_array($table, $existing, true);
-            $line($found, 'Table or view ' . $table);
+            $line($found, 'Table ' . $table);
             if (!$found) {
                 $missing[] = $table;
             }

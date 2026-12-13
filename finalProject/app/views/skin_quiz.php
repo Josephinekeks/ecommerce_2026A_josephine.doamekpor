@@ -1,4 +1,16 @@
 <?php
+/*
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Page templates, forms and output escaping.
+ *
+ * Independently developed:
+ * - Built on the weekly lab outline code and refactored into this MVC structure.
+ * - Content and wording from the owner, branding (logo, flyers, photos).
+ * - Later stages applied by hand, checking layouts on phone and desktop sizes.
+ */
 /* Skin quiz page. Data from ShopController::skinQuiz(): $attributes, $answers, $error, $result (null until submitted).
    With JavaScript the quiz shows one question at a time with a progress bar (script.js, part 8).
    Without JavaScript every question is shown at once and the form still works. */
